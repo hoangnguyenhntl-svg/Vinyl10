@@ -4,6 +4,8 @@ CONFIG += qt warn_on cascades10
 QT += declarative gui
 
 LIBS += -lbbcascades -lbb -lbbmultimedia -lQtGui
+# BlackBerry Hub (UDS). The library is unifieddatasourcec, not uds.
+LIBS += -lunifieddatasourcec
 INCLUDEPATH += src
 # minimp3 / dr_flac are C99
 QMAKE_CFLAGS += -Wc,-std=gnu99
@@ -13,7 +15,8 @@ HEADERS += \
     src/Library.hpp \
     src/Player.hpp \
     src/TagReader.hpp \
-    src/Spectrum.hpp
+    src/Spectrum.hpp \
+    src/HubNowPlaying.hpp
 
 SOURCES += \
     src/main.cpp \
@@ -21,6 +24,7 @@ SOURCES += \
     src/Player.cpp \
     src/TagReader.cpp \
     src/Spectrum.cpp \
+    src/HubNowPlaying.cpp \
     src/decoders.c
 
 OTHER_FILES += \

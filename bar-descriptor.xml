@@ -19,7 +19,7 @@
     </entryPoint>
 
     <name>Vinyl</name>
-    <versionNumber>1.3.0</versionNumber>
+    <versionNumber>1.4.0</versionNumber>
     <buildId>1</buildId>
     <description>Trình phát nhạc cho BB10</description>
     <author>VAM</author>
@@ -36,6 +36,8 @@
 
     <asset path="icon.png">icon.png</asset>
     <asset path="assets">assets</asset>
+    <!-- Hub icons (HubNowPlaying.cpp passes /apps/<app-id>/public/res_hub/ to uds_register_client) -->
+    <asset path="res_hub" public="true">res_hub</asset>
     <asset path="translations" dest="qm">
         <include name="*.qm"/>
     </asset>
@@ -43,6 +45,23 @@
     <permission system="true">run_native</permission>
     <permission>access_shared</permission>
     <permission>run_when_backgrounded</permission>
+    <!-- BlackBerry Hub "Đang phát" item (UDS) -->
+    <permission system="true">_sys_access_pim_unified</permission>
+
+    <!-- Tap on the Hub item opens Vinyl. Same setup as Zalo10: app-specific mime + pim: uris,
+         OPEN and VIEW. Must match HubNowPlaying.cpp. -->
+    <invoke-target id="com.vinyl.player10.invoke">
+        <invoke-target-name>Vinyl</invoke-target-name>
+        <icon><image>icon.png</image></icon>
+        <type>application</type>
+        <entry-point-id>Vinyl</entry-point-id>
+        <filter>
+            <action>bb.action.OPEN</action>
+            <action>bb.action.VIEW</action>
+            <mime-type>application/vnd.vinyl10.hub.nowplaying</mime-type>
+            <property var="uris" value="pim:application/vnd.vinyl10.hub.nowplaying"/>
+        </filter>
+    </invoke-target>
 
     <env var="LD_LIBRARY_PATH" value="app/native/lib:/usr/lib/qt4/lib"/>
     <env var="CASCADES_THEME" value="bright"/>

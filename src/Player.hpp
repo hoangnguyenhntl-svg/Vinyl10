@@ -10,6 +10,7 @@
 
 namespace bb { namespace multimedia { class MediaPlayer; class NowPlayingConnection; } }
 class Spectrum;
+class HubNowPlaying;
 
 class Player : public QObject
 {
@@ -108,6 +109,7 @@ private:
     int m_repeat;           // 0 off, 1 all, 2 one
     QStringList m_favorites;
     Spectrum *m_spectrum;
+    HubNowPlaying *m_hub;   // "Đang phát: <title>" item in the BlackBerry Hub
     QByteArray m_spec;      // frames * Spectrum::BANDS levels for the current track
     QString m_specPath;
     QElapsedTimer m_posClock; // time since the last position update (for smooth interpolation)

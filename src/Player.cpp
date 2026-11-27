@@ -1,5 +1,6 @@
 #include "Player.hpp"
 #include "Spectrum.hpp"
+#include "HubNowPlaying.hpp"
 
 #include <bb/multimedia/MediaPlayer>
 #include <bb/multimedia/NowPlayingConnection>
@@ -31,6 +32,7 @@ Player::Player(QObject *parent)
     , m_shuffle(false)
     , m_repeat(0)
     , m_spectrum(new Spectrum(this))
+    , m_hub(new HubNowPlaying(this))
 {
     m_posClock.start();
     connect(m_spectrum, SIGNAL(analyzed(QString, QByteArray)), this, SLOT(onAnalyzed(QString, QByteArray)));
@@ -175,6 +177,7 @@ void Player::load(int index, bool autoplay)
             emit errorMessage(QString::fromUtf8("Không phát được: %1").arg(t.value("title").toString()));
     }
     updateNowPlaying();
+    m_hub->update(t.value("title").toString(), t.value("artist").toString(), autoplay, true);
 }
 
 void Player::updateNowPlaying()
@@ -273,7 +276,14 @@ void Player::onState(MediaState::Type state)
     bool p = state == MediaState::Started;
     m_np->setMediaState(state);
     m_posClock.restart();
-    if (p != m_playing) { m_playing = p; emit playingChanged(); }
+    if (p != m_playing) {
+        m_playing = p;
+        emit playingChanged();
+        if (hasCurrent()) {
+            const QVariantMap t = current();
+            m_hub->update(t.value("title").toString(), t.value("artist").toString(), p, false);
+        }
+    }
 }
 
 void Player::onCompleted()
