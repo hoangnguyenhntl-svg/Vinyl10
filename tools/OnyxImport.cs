@@ -256,6 +256,28 @@ public static class OnyxImport
             "\nnineSliceMarginRight: 7\nnineSliceMarginBottom: " + r + "\n");
     }
 
+    // white rounded end cap for spectrum bars (tinted in QML with filterColor); bottom = flipped
+    public static void BarCaps(string dir)
+    {
+        int w = 16, h = 8, ss = 8;
+        using (Bitmap big = new Bitmap(w * ss, h * ss, PixelFormat.Format32bppArgb))
+        {
+            using (Graphics g = Graphics.FromImage(big))
+            using (Brush b = new SolidBrush(Color.White))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Color.Transparent);
+                g.FillEllipse(b, 0, 0, w * ss, h * ss * 2);   // top half of an ellipse
+            }
+            using (Bitmap s = Scale(big, new Rectangle(0, 0, w * ss, h * ss), w, h))
+            {
+                s.Save(Path.Combine(dir, "cap_top.png"), ImageFormat.Png);
+                s.RotateFlip(RotateFlipType.RotateNoneFlipY);
+                s.Save(Path.Combine(dir, "cap_bottom.png"), ImageFormat.Png);
+            }
+        }
+    }
+
     public static void Circle(string dir, string name, int size, string c1, string c2)
     {
         int ss = 4, n = size * ss;

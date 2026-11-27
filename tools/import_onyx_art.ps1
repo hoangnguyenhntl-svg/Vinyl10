@@ -1,4 +1,4 @@
-# Imports the ChatGPT ONYX art (tools/art_onyx) into an asset folder (default assets/images/onyx).
+﻿# Imports the ChatGPT ONYX art (tools/art_onyx) into an asset folder (default assets/images/onyx).
 #   powershell -ExecutionPolicy Bypass -File tools\import_onyx_art.ps1 [-Out <dir>] [-Icon <icon.png>] [-Hub <res_hub dir>]
 param([string]$Out = "", [string]$Icon = "", [string]$Hub = "")
 $root = Split-Path -Parent $PSScriptRoot
@@ -32,6 +32,6 @@ Copy-Item (Join-Path $Out 'os_play.png') (Join-Path $Out 'os_player.png') -Force
 [OnyxImport]::Card($Out, 'card_sel', '#2B1F55', 245, '#A855F7', 2, 14)
 [OnyxImport]::Card($Out, 'card_press', '#1C1633', 235, '#00DDF5', 2, 14)
 [OnyxImport]::Card($Out, 'pill_sel', '#7C3AED', 255, $null, 0, 14)
-[OnyxImport]::SpecBar($Out, 'spec_bar', '#7C3AED', '#00DDF5')
+[OnyxImport]::BarCaps($Out)
 [OnyxImport]::Circle($Out, 'play_circle', 96, '#C026D3', '#7C3AED')
 Write-Host "ONYX art imported into $Out"

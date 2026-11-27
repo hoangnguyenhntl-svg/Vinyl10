@@ -1,6 +1,11 @@
 # Changelog
 
-## 1.6.2 (untested on device)
+## 1.6.3 (untested on device)
+- Fix: spectrum invisible in 1.6.2 (owner report). The `spec_bar` 9-slice needed 14 px of side
+  margins but bars are ~12 px wide. Bars are now a solid body with tinted rounded cap images;
+  colour follows the bar height (violet → cyan).
+
+## 1.6.2 (spectrum broken, see 1.6.3)
 - Spectrum bars redrawn like the kit: rounded caps and a vertical violet → cyan gradient
   (9-slice `spec_bar`), 1 px height resolution instead of 4 px steps (smoother motion).
 
