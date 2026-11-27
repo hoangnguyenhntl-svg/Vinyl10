@@ -1,0 +1,280 @@
+#include "Player.hpp"
+
+#include <bb/multimedia/MediaPlayer>
+#include <bb/multimedia/NowPlayingConnection>
+#include <bb/multimedia/MetaData>
+#include <QSettings>
+#include <QUrl>
+#include <QtGlobal>
+#include <QDateTime>
+
+using namespace bb::multimedia;
+
+namespace {
+QString fmt(int ms)
+{
+    if (ms <= 0) return QString::fromLatin1("0:00");
+    int s = ms / 1000;
+    return QString("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QChar('0'));
+}
+}
+
+Player::Player(QObject *parent)
+    : QObject(parent)
+    , m_player(new MediaPlayer(this))
+    , m_np(new NowPlayingConnection("vinyl_player", this))
+    , m_index(-1)
+    , m_playing(false)
+    , m_position(0)
+    , m_duration(0)
+    , m_shuffle(false)
+    , m_repeat(0)
+{
+    qsrand(QDateTime::currentDateTime().toTime_t());
+    QSettings s;
+    m_shuffle = s.value("shuffle", false).toBool();
+    m_repeat = s.value("repeat", 0).toInt();
+    m_favorites = s.value("favorites").toStringList();
+
+    m_player->setStatusInterval(250);
+
+    connect(m_player, SIGNAL(positionChanged(unsigned int)), this, SLOT(onPosition(unsigned int)));
+    connect(m_player, SIGNAL(durationChanged(unsigned int)), this, SLOT(onDuration(unsigned int)));
+    connect(m_player, SIGNAL(mediaStateChanged(bb::multimedia::MediaState::Type)),
+            this, SLOT(onState(bb::multimedia::MediaState::Type)));
+    connect(m_player, SIGNAL(playbackCompleted()), this, SLOT(onCompleted()));
+
+    connect(m_np, SIGNAL(play()), this, SLOT(onPlay()));
+    connect(m_np, SIGNAL(pause()), this, SLOT(onPause()));
+    connect(m_np, SIGNAL(next()), this, SLOT(onNext()));
+    connect(m_np, SIGNAL(previous()), this, SLOT(onPrevious()));
+}
+
+QVariantMap Player::current() const
+{
+    return hasCurrent() ? m_queue.at(m_index).toMap() : QVariantMap();
+}
+
+QString Player::positionText() const { return fmt(m_position); }
+QString Player::durationText() const { return fmt(m_duration); }
+
+QVariantList Player::favorites() const
+{
+    QVariantList l;
+    foreach (const QString &p, m_favorites) l << p;
+    return l;
+}
+
+bool Player::currentFavorite() const
+{
+    return hasCurrent() && m_favorites.contains(current().value("path").toString());
+}
+
+bool Player::isFavorite(const QString &path) const { return m_favorites.contains(path); }
+bool Player::isCurrent(const QString &path) const { return hasCurrent() && current().value("path").toString() == path; }
+
+void Player::toggleFavorite(const QString &path)
+{
+    if (path.isEmpty()) return;
+    if (m_favorites.contains(path)) m_favorites.removeAll(path);
+    else m_favorites.prepend(path);
+    saveSettings();
+    emit favoritesChanged();
+}
+
+void Player::saveSettings() const
+{
+    QSettings s;
+    s.setValue("shuffle", m_shuffle);
+    s.setValue("repeat", m_repeat);
+    s.setValue("favorites", m_favorites);
+}
+
+void Player::buildOrder()
+{
+    m_order.clear();
+    for (int i = 0; i < m_queue.size(); ++i) m_order << i;
+    if (m_shuffle) {
+        for (int i = m_order.size() - 1; i > 0; --i) m_order.swap(i, qrand() % (i + 1));
+        // current track goes first so shuffle continues from it
+        int at = m_order.indexOf(m_index);
+        if (at > 0) m_order.move(at, 0);
+    }
+}
+
+void Player::playTracks(const QVariantList &tracks, int index)
+{
+    if (tracks.isEmpty()) return;
+    m_queue = tracks;
+    m_index = qBound(0, index, tracks.size() - 1);
+    buildOrder();
+    emit queueChanged();
+    load(m_index, true);
+}
+
+void Player::shuffleTracks(const QVariantList &tracks)
+{
+    if (tracks.isEmpty()) return;
+    if (!m_shuffle) { m_shuffle = true; saveSettings(); emit shuffleChanged(); }
+    m_queue = tracks;
+    m_index = qrand() % tracks.size();
+    buildOrder();
+    emit queueChanged();
+    load(m_index, true);
+}
+
+void Player::enqueue(const QVariantMap &track)
+{
+    m_queue << track;
+    m_order << m_queue.size() - 1;
+    emit queueChanged();
+    if (!hasCurrent()) { m_index = 0; load(0, true); }
+}
+
+void Player::playNext(const QVariantMap &track)
+{
+    if (!hasCurrent()) { enqueue(track); return; }
+    m_queue.insert(m_index + 1, track);
+    for (int i = 0; i < m_order.size(); ++i) if (m_order[i] > m_index) m_order[i]++;
+    m_order.insert(m_order.indexOf(m_index) + 1, m_index + 1);
+    emit queueChanged();
+}
+
+void Player::playAt(int queueIndex)
+{
+    if (queueIndex < 0 || queueIndex >= m_queue.size()) return;
+    load(queueIndex, true);
+}
+
+void Player::load(int index, bool autoplay)
+{
+    m_index = index;
+    const QVariantMap t = current();
+    m_player->stop();
+    m_player->setSourceUrl(QUrl::fromLocalFile(t.value("path").toString()));
+    m_position = 0;
+    m_duration = t.value("duration").toInt();
+    emit currentChanged();
+    emit positionChanged();
+    emit durationChanged();
+    emit favoritesChanged();
+    if (autoplay) {
+        if (!m_np->isAcquired()) m_np->acquire();
+        MediaError::Type e = m_player->play();
+        if (e != MediaError::None)
+            emit errorMessage(QString::fromUtf8("Không phát được: %1").arg(t.value("title").toString()));
+    }
+    updateNowPlaying();
+}
+
+void Player::updateNowPlaying()
+{
+    const QVariantMap t = current();
+    QVariantMap md;
+    md[MetaData::Title] = t.value("title");
+    md[MetaData::Artist] = t.value("artist");
+    md[MetaData::Album] = t.value("album");
+    m_np->setMetaData(md);
+    const QString cover = t.value("cover").toString();
+    if (!cover.isEmpty()) m_np->setIconUrl(QUrl(cover));
+    m_np->setDuration(m_duration);
+    m_np->setNextEnabled(m_queue.size() > 1);
+    m_np->setPreviousEnabled(true);
+}
+
+int Player::nextIndex(bool userAction) const
+{
+    if (m_queue.isEmpty()) return -1;
+    if (m_repeat == 2 && !userAction) return m_index;
+    int pos = m_order.indexOf(m_index);
+    if (pos + 1 < m_order.size()) return m_order.at(pos + 1);
+    if (m_repeat == 1 || userAction) return m_order.first();
+    return -1;
+}
+
+void Player::toggle()
+{
+    if (!hasCurrent()) return;
+    if (m_playing) m_player->pause();
+    else {
+        if (!m_np->isAcquired()) m_np->acquire();
+        m_player->play();
+    }
+}
+
+void Player::next()
+{
+    int n = nextIndex(true);
+    if (n >= 0) load(n, true);
+}
+
+void Player::previous()
+{
+    if (!hasCurrent()) return;
+    if (m_position > 3000) { m_player->seekTime(0); return; }
+    int pos = m_order.indexOf(m_index);
+    int p = pos > 0 ? m_order.at(pos - 1) : (m_repeat == 1 ? m_order.last() : m_index);
+    load(p, true);
+}
+
+void Player::seekFraction(double f)
+{
+    if (!hasCurrent() || m_duration <= 0) return;
+    unsigned int ms = (unsigned int)(qBound(0.0, f, 1.0) * m_duration);
+    m_player->seekTime(ms);
+    m_position = ms;
+    emit positionChanged();
+}
+
+void Player::toggleShuffle()
+{
+    m_shuffle = !m_shuffle;
+    buildOrder();
+    saveSettings();
+    emit shuffleChanged();
+}
+
+void Player::cycleRepeat()
+{
+    m_repeat = (m_repeat + 1) % 3;
+    saveSettings();
+    emit repeatModeChanged();
+}
+
+void Player::onPosition(unsigned int pos)
+{
+    m_position = int(pos);
+    m_np->setPosition(pos);
+    emit positionChanged();
+}
+
+void Player::onDuration(unsigned int dur)
+{
+    if (dur == 0) return;
+    m_duration = int(dur);
+    m_np->setDuration(dur);
+    emit durationChanged();
+}
+
+void Player::onState(MediaState::Type state)
+{
+    bool p = state == MediaState::Started;
+    m_np->setMediaState(state);
+    if (p != m_playing) { m_playing = p; emit playingChanged(); }
+}
+
+void Player::onCompleted()
+{
+    int n = nextIndex(false);
+    if (n >= 0) load(n, true);
+    else {
+        m_player->stop();
+        m_position = 0;
+        emit positionChanged();
+    }
+}
+
+void Player::onPlay() { if (hasCurrent()) m_player->play(); }
+void Player::onPause() { m_player->pause(); }
+void Player::onNext() { next(); }
+void Player::onPrevious() { previous(); }

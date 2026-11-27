@@ -1,0 +1,7 @@
+arm/
+arm-p/
+x86/
+*.bar
+translations/*.qm
+build/
+__pycache__/

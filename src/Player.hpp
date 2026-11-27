@@ -1,0 +1,103 @@
+#ifndef PLAYER_HPP
+#define PLAYER_HPP
+
+#include <QObject>
+#include <QVariant>
+#include <QStringList>
+#include <bb/multimedia/MediaState>
+
+namespace bb { namespace multimedia { class MediaPlayer; class NowPlayingConnection; } }
+
+class Player : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QVariantMap current READ current NOTIFY currentChanged)
+    Q_PROPERTY(bool hasCurrent READ hasCurrent NOTIFY currentChanged)
+    Q_PROPERTY(bool playing READ playing NOTIFY playingChanged)
+    Q_PROPERTY(int position READ position NOTIFY positionChanged)
+    Q_PROPERTY(int duration READ duration NOTIFY durationChanged)
+    Q_PROPERTY(double progress READ progress NOTIFY positionChanged)
+    Q_PROPERTY(QString positionText READ positionText NOTIFY positionChanged)
+    Q_PROPERTY(QString durationText READ durationText NOTIFY durationChanged)
+    Q_PROPERTY(bool shuffle READ shuffle NOTIFY shuffleChanged)
+    Q_PROPERTY(int repeatMode READ repeatMode NOTIFY repeatModeChanged)
+    Q_PROPERTY(QVariantList queue READ queue NOTIFY queueChanged)
+    Q_PROPERTY(int queueIndex READ queueIndex NOTIFY currentChanged)
+    Q_PROPERTY(QVariantList favorites READ favorites NOTIFY favoritesChanged)
+    Q_PROPERTY(bool currentFavorite READ currentFavorite NOTIFY favoritesChanged)
+
+public:
+    explicit Player(QObject *parent = 0);
+
+    QVariantMap current() const;
+    bool hasCurrent() const { return m_index >= 0 && m_index < m_queue.size(); }
+    bool playing() const { return m_playing; }
+    int position() const { return m_position; }
+    int duration() const { return m_duration; }
+    double progress() const { return m_duration > 0 ? double(m_position) / m_duration : 0.0; }
+    QString positionText() const;
+    QString durationText() const;
+    bool shuffle() const { return m_shuffle; }
+    int repeatMode() const { return m_repeat; }
+    QVariantList queue() const { return m_queue; }
+    int queueIndex() const { return m_index; }
+    QVariantList favorites() const;
+    bool currentFavorite() const;
+
+    Q_INVOKABLE void playTracks(const QVariantList &tracks, int index);
+    Q_INVOKABLE void shuffleTracks(const QVariantList &tracks);
+    Q_INVOKABLE void enqueue(const QVariantMap &track);
+    Q_INVOKABLE void playNext(const QVariantMap &track);
+    Q_INVOKABLE void playAt(int queueIndex);
+    Q_INVOKABLE void toggle();
+    Q_INVOKABLE void next();
+    Q_INVOKABLE void previous();
+    Q_INVOKABLE void seekFraction(double f);
+    Q_INVOKABLE void toggleShuffle();
+    Q_INVOKABLE void cycleRepeat();
+    Q_INVOKABLE bool isFavorite(const QString &path) const;
+    Q_INVOKABLE void toggleFavorite(const QString &path);
+    Q_INVOKABLE bool isCurrent(const QString &path) const;
+
+Q_SIGNALS:
+    void currentChanged();
+    void playingChanged();
+    void positionChanged();
+    void durationChanged();
+    void shuffleChanged();
+    void repeatModeChanged();
+    void queueChanged();
+    void favoritesChanged();
+    void errorMessage(const QString &message);
+
+private Q_SLOTS:
+    void onPosition(unsigned int pos);
+    void onDuration(unsigned int dur);
+    void onState(bb::multimedia::MediaState::Type state);
+    void onCompleted();
+    void onPlay();
+    void onPause();
+    void onNext();
+    void onPrevious();
+
+private:
+    void load(int index, bool autoplay);
+    int nextIndex(bool userAction) const;
+    void buildOrder();
+    void updateNowPlaying();
+    void saveSettings() const;
+
+    bb::multimedia::MediaPlayer *m_player;
+    bb::multimedia::NowPlayingConnection *m_np;
+    QVariantList m_queue;
+    QList<int> m_order;     // play order (shuffled or linear), values = queue indices
+    int m_index;            // queue index of current track
+    bool m_playing;
+    int m_position;
+    int m_duration;
+    bool m_shuffle;
+    int m_repeat;           // 0 off, 1 all, 2 one
+    QStringList m_favorites;
+};
+
+#endif

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<qnx xmlns="http://www.qnx.com/schemas/application/1.0">
+
+    <id>com.vinyl.player10</id>
+
+    <configuration name="Device-Debug">
+       <platformArchitecture>armle-v7</platformArchitecture>
+       <entryPointType>Qnx/Elf</entryPointType>
+       <asset entryPointId="Vinyl" path="arm/o.le-v7-g/Vinyl" entry="true" type="Qnx/Elf">Vinyl</asset>
+    </configuration>
+    <configuration name="Device-Release">
+       <entryPointType>Qnx/Cascades</entryPointType>
+       <platformArchitecture>armle-v7</platformArchitecture>
+       <asset entryPointId="Vinyl" path="arm/o.le-v7/Vinyl.so" entry="true" type="Qnx/Elf">Vinyl.so</asset>
+    </configuration>
+
+    <entryPoint id="Vinyl">
+        <name>Vinyl</name>
+    </entryPoint>
+
+    <name>Vinyl</name>
+    <versionNumber>1.0.0</versionNumber>
+    <buildId>1</buildId>
+    <description>Trình phát nhạc cho BB10</description>
+    <author>VAM</author>
+
+    <icon>
+       <image>icon.png</image>
+    </icon>
+
+    <initialWindow>
+        <systemChrome>none</systemChrome>
+        <autoOrients>false</autoOrients>
+        <aspectRatio>portrait</aspectRatio>
+    </initialWindow>
+
+    <asset path="icon.png">icon.png</asset>
+    <asset path="assets">assets</asset>
+    <asset path="translations" dest="qm">
+        <include name="*.qm"/>
+    </asset>
+
+    <permission system="true">run_native</permission>
+    <permission>access_shared</permission>
+    <permission>run_when_backgrounded</permission>
+
+    <env var="LD_LIBRARY_PATH" value="app/native/lib:/usr/lib/qt4/lib"/>
+    <env var="CASCADES_THEME" value="dark"/>
+
+</qnx>
