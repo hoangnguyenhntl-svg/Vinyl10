@@ -234,6 +234,28 @@ public static class OnyxImport
             "\nnineSliceMarginRight: " + m + "\nnineSliceMarginBottom: " + m + "\n");
     }
 
+    // spectrum bar: rounded caps, vertical gradient (bottom c1 -> top c2), 9-slice so the
+    // caps keep their shape and the gradient stretches with the bar height
+    public static void SpecBar(string dir, string name, string c1, string c2)
+    {
+        int w = 16, h = 96, ss = 4, r = 6;
+        using (Bitmap big = new Bitmap(w * ss, h * ss, PixelFormat.Format32bppArgb))
+        {
+            using (Graphics g = Graphics.FromImage(big))
+            using (LinearGradientBrush lg = new LinearGradientBrush(new Point(0, h * ss), new Point(0, 0), ColorTranslator.FromHtml(c1), ColorTranslator.FromHtml(c2)))
+            using (GraphicsPath gp = RoundRect(new RectangleF(0, 0, w * ss, h * ss), r * ss))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Color.Transparent);
+                g.FillPath(lg, gp);
+            }
+            using (Bitmap s = Scale(big, new Rectangle(0, 0, w * ss, h * ss), w, h)) s.Save(Path.Combine(dir, name + ".png"), ImageFormat.Png);
+        }
+        File.WriteAllText(Path.Combine(dir, name + ".amd"),
+            "#RimCascadesAssetMetaData version=1.0\nsource: \"" + name + ".png\"\nnineSliceMarginLeft: 7\nnineSliceMarginTop: " + r +
+            "\nnineSliceMarginRight: 7\nnineSliceMarginBottom: " + r + "\n");
+    }
+
     public static void Circle(string dir, string name, int size, string c1, string c2)
     {
         int ss = 4, n = size * ss;

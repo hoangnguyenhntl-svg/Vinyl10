@@ -32,5 +32,6 @@ Copy-Item (Join-Path $Out 'os_play.png') (Join-Path $Out 'os_player.png') -Force
 [OnyxImport]::Card($Out, 'card_sel', '#2B1F55', 245, '#A855F7', 2, 14)
 [OnyxImport]::Card($Out, 'card_press', '#1C1633', 235, '#00DDF5', 2, 14)
 [OnyxImport]::Card($Out, 'pill_sel', '#7C3AED', 255, $null, 0, 14)
+[OnyxImport]::SpecBar($Out, 'spec_bar', '#7C3AED', '#00DDF5')
 [OnyxImport]::Circle($Out, 'play_circle', 96, '#C026D3', '#7C3AED')
 Write-Host "ONYX art imported into $Out"

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.2 (untested on device)
+- Spectrum bars redrawn like the kit: rounded caps and a vertical violet → cyan gradient
+  (9-slice `spec_bar`), 1 px height resolution instead of 4 px steps (smoother motion).
+
 ## 1.6.1 (untested on device)
 - Now Playing re-laid out like the approved kit: cover on the left, title / artist / album ·
   format, heart · lyrics · queue · timer icons and the real spectrum on the right; full-width
