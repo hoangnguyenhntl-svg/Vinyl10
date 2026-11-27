@@ -1,4 +1,4 @@
-import bb.cascades 1.2
+import bb.cascades 1.3
 
 // Bottom navigation: Home / Library / Player / Visual / Settings
 Container {

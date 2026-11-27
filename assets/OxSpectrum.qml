@@ -1,4 +1,4 @@
-import bb.cascades 1.2
+import bb.cascades 1.3
 
 // Real-audio spectrum (24 bands from player.spectrumNow(), MP3/FLAC analysed in C++).
 // Spec rule: never fake it. Formats that cannot be analysed show an "unavailable" note,

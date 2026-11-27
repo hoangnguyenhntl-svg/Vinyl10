@@ -1,4 +1,4 @@
-import bb.cascades 1.2
+import bb.cascades 1.3
 
 // Bordered list row: thumbnail (or icon), title, subtitle, right text / play glyph.
 Container {

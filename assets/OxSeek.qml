@@ -1,4 +1,4 @@
-import bb.cascades 1.2
+import bb.cascades 1.3
 
 // Seek bar: grey track, magenta played part and square knob; touch/drag to seek. Times below.
 Container {

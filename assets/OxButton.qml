@@ -1,4 +1,4 @@
-import bb.cascades 1.2
+import bb.cascades 1.3
 
 // ONYX bordered pixel button: optional white pixel icon (tinted) + text.
 // selected = purple fill, active = disabled look (spec: visible disabled state), pressed = cyan border.

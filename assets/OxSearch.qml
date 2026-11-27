@@ -1,4 +1,4 @@
-import bb.cascades 1.2
+import bb.cascades 1.3
 
 // Local search over titles / artists / albums (accent-insensitive, done in Library::tracks()).
 Page {

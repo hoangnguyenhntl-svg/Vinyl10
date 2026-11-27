@@ -1,4 +1,4 @@
-import bb.cascades 1.2
+import bb.cascades 1.3
 
 // Visualizer: large real spectrum, mode selector, tap the spectrum for full screen.
 // Milestone A modes: Spectrum Bars, Mirror Bars (the other four come in milestone C).

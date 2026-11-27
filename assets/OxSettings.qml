@@ -1,4 +1,4 @@
-import bb.cascades 1.2
+import bb.cascades 1.3
 
 // Settings: scan, visualizer, power saver, queue, shortcuts, about.
 // EQ and sleep timer belong to later milestones and show a disabled state.

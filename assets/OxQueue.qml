@@ -1,4 +1,4 @@
-import bb.cascades 1.2
+import bb.cascades 1.3
 
 // Queue: tap to play, long-press to remove; "clear" keeps the current track.
 Page {

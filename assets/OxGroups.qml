@@ -1,4 +1,4 @@
-import bb.cascades 1.2
+import bb.cascades 1.3
 
 // Artists or folders list -> drill down to OxTracks.
 Page {

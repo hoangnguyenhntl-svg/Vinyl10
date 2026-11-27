@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.1
+- Fix: app did not start. `ImageView.filterColor` needs `import bb.cascades 1.3` (BB10 10.3); all QML now imports 1.3. Device log: `"ImageView.filterColor`" is not available in bb.cascades 1.2`.
+
 ## 1.5.0 – ONYX Music, milestone A (untested on device)
 - New ONYX pixel UI (dark neon palette from the ONYX build spec): Home, Library, All songs,
   Albums (2-column grid), Artists, Folders, Favourites, Search, Now Playing, Visualizer,

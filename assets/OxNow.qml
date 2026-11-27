@@ -1,4 +1,4 @@
-import bb.cascades 1.2
+import bb.cascades 1.3
 
 // Now Playing (spec): cover ~250 px, title, artist, spectrum, seek,
 // shuffle / prev / play / next / repeat, favourite / +List / LRC / EQ.

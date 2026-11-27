@@ -1,4 +1,4 @@
-import bb.cascades 1.2
+import bb.cascades 1.3
 
 // Track list page used for: all songs, album, artist, folder, favourites.
 // Album/artist/folder show a cover block; every mode has "Phát tất cả" / "Trộn bài".
