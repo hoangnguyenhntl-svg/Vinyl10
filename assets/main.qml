@@ -5,8 +5,6 @@ NavigationPane {
     peekEnabled: true
     backButtonsVisible: false
 
-    property string currentBg: player.current.bg ? player.current.bg : "asset:///images/bg_default.jpg"
-
     function openAlbum(key) {
         var p = listPageDef.createObject();
         p.navPane = nav;
@@ -90,121 +88,121 @@ NavigationPane {
         ]
 
         Container {
-            layout: DockLayout {}
-            background: Color.create("#1a1214")
+            horizontalAlignment: HorizontalAlignment.Fill
+            verticalAlignment: VerticalAlignment.Fill
+            background: gridPaint.imagePaint
+            attachedObjects: [
+                ImagePaintDefinition {
+                    id: gridPaint
+                    imageSource: "asset:///images/px/grid.png"
+                    repeatPattern: RepeatPattern.XY
+                }
+            ]
 
-            ImageView {
-                imageSource: nav.currentBg
-                scalingMethod: ScalingMethod.AspectFill
-                horizontalAlignment: HorizontalAlignment.Fill
-                verticalAlignment: VerticalAlignment.Fill
+            // ---- NGÀY / ♥ VINYL ♥ / GIỜ ----
+            PxHeader {
             }
+
+            // ---- library counters + search / refresh ----
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
-                verticalAlignment: VerticalAlignment.Fill
-                background: Color.create("#33000000")
-            }
-
-            Container {
-                horizontalAlignment: HorizontalAlignment.Fill
-                verticalAlignment: VerticalAlignment.Fill
-
-                // ---- header: logo + name + actions ----
-                Container {
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    topPadding: 14
-                    leftPadding: 24
-                    rightPadding: 14
-                    layout: StackLayout {
-                        orientation: LayoutOrientation.LeftToRight
-                    }
-                    ImageView {
-                        imageSource: "asset:///images/ic_logo.png"
-                        preferredWidth: 40
-                        preferredHeight: 40
-                        verticalAlignment: VerticalAlignment.Center
-                    }
-                    Label {
-                        text: "Vinyl"
-                        leftMargin: 12
-                        verticalAlignment: VerticalAlignment.Center
-                        layoutProperties: StackLayoutProperties {
-                            spaceQuota: 1
-                        }
-                        textStyle.color: Color.White
-                        textStyle.fontSize: FontSize.PointValue
-                        textStyle.fontSizeValue: 8.5
-                        textStyle.fontWeight: FontWeight.Bold
-                        textStyle.fontStyle: FontStyle.Italic
-                    }
-                    ActivityIndicator {
-                        running: library.scanning
-                        visible: library.scanning
-                        preferredWidth: 44
-                        preferredHeight: 44
-                        verticalAlignment: VerticalAlignment.Center
-                    }
-                    IconButton {
-                        icon: "asset:///images/ic_search.png"
-                        size: 64
-                        iconSize: 34
-                        onClicked: {
-                            home.tab = 2;
-                            searchField.requestFocus();
-                        }
-                    }
-                    IconButton {
-                        icon: "asset:///images/ic_refresh.png"
-                        size: 64
-                        iconSize: 34
-                        onClicked: library.rescan()
-                    }
+                topPadding: 6
+                leftPadding: 20
+                rightPadding: 14
+                layout: StackLayout {
+                    orientation: LayoutOrientation.LeftToRight
                 }
-
-                // ---- tabs ----
-                Container {
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    topPadding: 10
-                    bottomPadding: 10
-                    leftPadding: 20
-                    rightPadding: 20
-                    layout: StackLayout {
-                        orientation: LayoutOrientation.LeftToRight
-                    }
-                    TabPill {
-                        label: "Album"
-                        selected: home.tab == 0
-                        onClicked: home.tab = 0
-                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                    }
-                    TabPill {
-                        label: "Nghệ sĩ"
-                        selected: home.tab == 1
-                        onClicked: home.tab = 1
-                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                    }
-                    TabPill {
-                        label: "Bài hát"
-                        selected: home.tab == 2
-                        onClicked: home.tab = 2
-                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                    }
-                    TabPill {
-                        label: "Yêu thích"
-                        selected: home.tab == 3
-                        onClicked: home.tab = 3
-                        layoutProperties: StackLayoutProperties { spaceQuota: 1.2 }
-                    }
+                ImageView {
+                    imageSource: "asset:///images/px/s_album.png"
+                    verticalAlignment: VerticalAlignment.Center
                 }
-
-                // ---- content ----
+                PxNumber {
+                    prefix: "n"
+                    text: "" + library.albumCount
+                    leftMargin: 8
+                    verticalAlignment: VerticalAlignment.Center
+                }
+                ImageView {
+                    imageSource: "asset:///images/px/s_artist.png"
+                    leftMargin: 22
+                    verticalAlignment: VerticalAlignment.Center
+                }
+                PxNumber {
+                    prefix: "n"
+                    text: "" + library.artistCount
+                    leftMargin: 8
+                    verticalAlignment: VerticalAlignment.Center
+                }
+                ImageView {
+                    imageSource: "asset:///images/px/s_song.png"
+                    leftMargin: 22
+                    verticalAlignment: VerticalAlignment.Center
+                }
+                PxNumber {
+                    prefix: "n"
+                    text: "" + library.trackCount
+                    leftMargin: 8
+                    verticalAlignment: VerticalAlignment.Center
+                }
                 Container {
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    bottomPadding: player.hasCurrent ? 124 : 0
-                    leftPadding: 0
                     layoutProperties: StackLayoutProperties {
                         spaceQuota: 1
                     }
+                }
+                ActivityIndicator {
+                    running: library.scanning
+                    visible: library.scanning
+                    preferredWidth: 48
+                    preferredHeight: 48
+                    verticalAlignment: VerticalAlignment.Center
+                }
+                IconButton {
+                    icon: "asset:///images/px/g_search.png"
+                    bgImage: "asset:///images/px/btn.amd"
+                    size: 62
+                    iconSize: 44
+                    leftMargin: 8
+                    verticalAlignment: VerticalAlignment.Center
+                    onClicked: {
+                        home.tab = 2;
+                        searchField.requestFocus();
+                    }
+                }
+                IconButton {
+                    icon: "asset:///images/px/g_refresh.png"
+                    bgImage: "asset:///images/px/btn.amd"
+                    size: 62
+                    iconSize: 44
+                    leftMargin: 8
+                    verticalAlignment: VerticalAlignment.Center
+                    onClicked: library.rescan()
+                }
+            }
+
+            // ---- content panel ----
+            Container {
+                horizontalAlignment: HorizontalAlignment.Fill
+                topPadding: 8
+                leftPadding: 14
+                rightPadding: 14
+                layoutProperties: StackLayoutProperties {
+                    spaceQuota: 1
+                }
+                layout: DockLayout {}
+
+                ImageView {
+                    imageSource: "asset:///images/px/panel.amd"
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    verticalAlignment: VerticalAlignment.Fill
+                }
+
+                Container {
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    verticalAlignment: VerticalAlignment.Fill
+                    topPadding: 10
+                    bottomPadding: 10
+                    leftPadding: 4
+                    rightPadding: 4
                     layout: DockLayout {}
 
                     // empty state
@@ -212,22 +210,18 @@ NavigationPane {
                         visible: library.trackCount == 0
                         horizontalAlignment: HorizontalAlignment.Center
                         verticalAlignment: VerticalAlignment.Center
-                        leftPadding: 50
-                        rightPadding: 50
+                        leftPadding: 40
+                        rightPadding: 40
                         ImageView {
-                            imageSource: "asset:///images/vinyl.png"
-                            preferredWidth: 180
-                            preferredHeight: 180
-                            opacity: 0.8
+                            imageSource: "asset:///images/px/vinyl.png"
+                            preferredWidth: 168
+                            preferredHeight: 168
                             horizontalAlignment: HorizontalAlignment.Center
                         }
-                        Label {
-                            text: library.scanning ? "Đang quét nhạc…" : "Chưa có nhạc"
+                        ImageView {
+                            imageSource: library.scanning ? "asset:///images/px/lbl_scan.png" : "asset:///images/px/lbl_empty.png"
+                            topMargin: 14
                             horizontalAlignment: HorizontalAlignment.Center
-                            textStyle.color: Color.White
-                            textStyle.fontSize: FontSize.PointValue
-                            textStyle.fontSizeValue: 7
-                            textStyle.fontWeight: FontWeight.Bold
                         }
                         Label {
                             visible: !library.scanning
@@ -235,7 +229,7 @@ NavigationPane {
                             multiline: true
                             horizontalAlignment: HorizontalAlignment.Center
                             textStyle.textAlign: TextAlign.Center
-                            textStyle.color: Color.create("#99ffffff")
+                            textStyle.color: Color.create("#7A6C93")
                             textStyle.fontSize: FontSize.PointValue
                             textStyle.fontSizeValue: 5.5
                         }
@@ -243,66 +237,74 @@ NavigationPane {
 
                     // ALBUM grid
                     Container {
-                    visible: home.tab == 0 && library.trackCount > 0
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    verticalAlignment: VerticalAlignment.Fill
-                    leftPadding: 20
-                    rightPadding: 20
-                    ListView {
-                        id: albumList
+                        visible: home.tab == 0 && library.trackCount > 0
                         horizontalAlignment: HorizontalAlignment.Fill
                         verticalAlignment: VerticalAlignment.Fill
-                        scrollIndicatorMode: ScrollIndicatorMode.None
-                        dataModel: ArrayDataModel {
-                            id: albumModel
-                        }
-                        layout: GridListLayout {
-                            columnCount: 3
-                            cellAspectRatio: 0.72
-                            horizontalCellSpacing: 16
-                            verticalCellSpacing: 12
-                        }
-                        function itemType(data, indexPath) {
-                            return "item";
-                        }
-                        listItemComponents: [
-                            ListItemComponent {
-                                type: "item"
-                                Container {
-                                    id: cell
-                                    horizontalAlignment: HorizontalAlignment.Fill
-                                    verticalAlignment: VerticalAlignment.Fill
-                                    opacity: cell.ListItem.active ? 0.6 : 1.0
-                                    ImageView {
-                                        imageSource: ListItemData.cover ? ListItemData.cover : "asset:///images/nocover.png"
+                        leftPadding: 14
+                        rightPadding: 14
+                        ListView {
+                            id: albumList
+                            horizontalAlignment: HorizontalAlignment.Fill
+                            verticalAlignment: VerticalAlignment.Fill
+                            scrollIndicatorMode: ScrollIndicatorMode.None
+                            dataModel: ArrayDataModel {
+                                id: albumModel
+                            }
+                            layout: GridListLayout {
+                                columnCount: 3
+                                cellAspectRatio: 0.74
+                                horizontalCellSpacing: 16
+                                verticalCellSpacing: 12
+                            }
+                            function itemType(data, indexPath) {
+                                return "item";
+                            }
+                            listItemComponents: [
+                                ListItemComponent {
+                                    type: "item"
+                                    Container {
+                                        id: cell
                                         horizontalAlignment: HorizontalAlignment.Fill
-                                        preferredHeight: 212
-                                        scalingMethod: ScalingMethod.AspectFit
-                                    }
-                                    Label {
-                                        text: ListItemData.title
-                                        topMargin: 8
-                                        bottomMargin: 0
-                                        textStyle.color: Color.White
-                                        textStyle.fontSize: FontSize.PointValue
-                                        textStyle.fontSizeValue: 5.8
-                                        textStyle.fontWeight: FontWeight.Bold
-                                    }
-                                    Label {
-                                        text: ListItemData.artist
-                                        topMargin: 0
-                                        textStyle.color: Color.create("#99ffffff")
-                                        textStyle.fontSize: FontSize.PointValue
-                                        textStyle.fontSizeValue: 5
+                                        verticalAlignment: VerticalAlignment.Fill
+                                        opacity: cell.ListItem.active ? 0.6 : 1.0
+                                        Container {
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            background: Color.create("#5E4E74")
+                                            leftPadding: 4
+                                            rightPadding: 4
+                                            topPadding: 4
+                                            bottomPadding: 4
+                                            ImageView {
+                                                imageSource: ListItemData.cover ? ListItemData.cover : "asset:///images/px/nocover.png"
+                                                horizontalAlignment: HorizontalAlignment.Fill
+                                                preferredHeight: 190
+                                                scalingMethod: ScalingMethod.AspectFill
+                                            }
+                                        }
+                                        Label {
+                                            text: ListItemData.title
+                                            topMargin: 6
+                                            bottomMargin: 0
+                                            textStyle.color: Color.create("#3B2E52")
+                                            textStyle.fontSize: FontSize.PointValue
+                                            textStyle.fontSizeValue: 5.8
+                                            textStyle.fontWeight: FontWeight.Bold
+                                        }
+                                        Label {
+                                            text: ListItemData.artist
+                                            topMargin: 0
+                                            textStyle.color: Color.create("#7A6C93")
+                                            textStyle.fontSize: FontSize.PointValue
+                                            textStyle.fontSizeValue: 5
+                                        }
                                     }
                                 }
+                            ]
+                            onTriggered: {
+                                var a = dataModel.data(indexPath);
+                                nav.openAlbum(a.key);
                             }
-                        ]
-                        onTriggered: {
-                            var a = dataModel.data(indexPath);
-                            nav.openAlbum(a.key);
                         }
-                    }
                     }
 
                     // ARTISTS
@@ -341,8 +343,8 @@ NavigationPane {
                         horizontalAlignment: HorizontalAlignment.Fill
                         verticalAlignment: VerticalAlignment.Fill
                         Container {
-                            leftPadding: 20
-                            rightPadding: 20
+                            leftPadding: 16
+                            rightPadding: 16
                             bottomPadding: 6
                             TextField {
                                 id: searchField
@@ -390,12 +392,12 @@ NavigationPane {
                         layout: DockLayout {}
                         Label {
                             visible: home.favCount == 0
-                            text: "Bấm ♥ ở màn hình đang phát để thêm bài yêu thích"
+                            text: "Bấm ♥ THÍCH ở màn hình đang phát để thêm bài yêu thích"
                             multiline: true
                             horizontalAlignment: HorizontalAlignment.Center
                             verticalAlignment: VerticalAlignment.Center
                             textStyle.textAlign: TextAlign.Center
-                            textStyle.color: Color.create("#99ffffff")
+                            textStyle.color: Color.create("#7A6C93")
                             textStyle.fontSize: FontSize.PointValue
                             textStyle.fontSizeValue: 5.5
                         }
@@ -433,8 +435,80 @@ NavigationPane {
                 }
             }
 
+            // ---- now playing pill ----
             MiniPlayer {
                 onOpenNow: nav.openNowPlaying()
+            }
+
+            // ---- bottom tile strip ----
+            Container {
+                horizontalAlignment: HorizontalAlignment.Fill
+                topMargin: 0
+                Container {
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    preferredHeight: 3
+                    background: Color.create("#5E4E74")
+                }
+                Container {
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    background: Color.create("#CDB9E0")
+                    topPadding: 10
+                    bottomPadding: 10
+                    leftPadding: 10
+                    rightPadding: 10
+                    layout: StackLayout {
+                        orientation: LayoutOrientation.LeftToRight
+                    }
+                    PxTile {
+                        icon: "asset:///images/px/g_album.png"
+                        label: "asset:///images/px/t_album.png"
+                        selected: home.tab == 0
+                        onClicked: home.tab = 0
+                        layoutProperties: StackLayoutProperties {
+                            spaceQuota: 1
+                        }
+                    }
+                    PxTile {
+                        icon: "asset:///images/px/g_artist.png"
+                        label: "asset:///images/px/t_artist.png"
+                        selected: home.tab == 1
+                        onClicked: home.tab = 1
+                        leftMargin: 6
+                        layoutProperties: StackLayoutProperties {
+                            spaceQuota: 1
+                        }
+                    }
+                    PxTile {
+                        icon: "asset:///images/px/g_song.png"
+                        label: "asset:///images/px/t_song.png"
+                        selected: home.tab == 2
+                        onClicked: home.tab = 2
+                        leftMargin: 6
+                        layoutProperties: StackLayoutProperties {
+                            spaceQuota: 1
+                        }
+                    }
+                    PxTile {
+                        icon: "asset:///images/px/g_heart_on.png"
+                        label: "asset:///images/px/t_fav.png"
+                        selected: home.tab == 3
+                        onClicked: home.tab = 3
+                        leftMargin: 6
+                        layoutProperties: StackLayoutProperties {
+                            spaceQuota: 1
+                        }
+                    }
+                    PxTile {
+                        icon: "asset:///images/px/g_now.png"
+                        label: "asset:///images/px/t_now.png"
+                        opacity: player.hasCurrent ? 1.0 : 0.45
+                        onClicked: nav.openNowPlaying()
+                        leftMargin: 6
+                        layoutProperties: StackLayoutProperties {
+                            spaceQuota: 1
+                        }
+                    }
+                }
             }
         }
     }

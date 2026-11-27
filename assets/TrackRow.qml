@@ -1,6 +1,6 @@
 import bb.cascades 1.2
 
-// One row of a track / artist list. Data is passed in from the ListItemComponent.
+// One row of a track / artist list (pixel theme). Data is passed in from the ListItemComponent.
 Container {
     id: row
     property string title: ""
@@ -11,16 +11,16 @@ Container {
     property bool showThumb: true
     property bool current: false
     property bool pressed: false
-    property string pos: ""          // "", "top", "mid", "bot", "single" -> rounded panel pieces
+    property string pos: ""          // "", "top", "mid", "bot", "single" -> panel pieces
 
     horizontalAlignment: HorizontalAlignment.Fill
-    leftPadding: 20
-    rightPadding: 20
+    leftPadding: 16
+    rightPadding: 16
     layout: DockLayout {}
 
     ImageView {
         visible: row.pos != ""
-        imageSource: row.pos != "" ? "asset:///images/panel_" + row.pos + ".amd" : "asset:///images/panel_mid.amd"
+        imageSource: row.pos != "" ? "asset:///images/px/panel_" + row.pos + ".amd" : "asset:///images/px/panel_mid.amd"
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
     }
@@ -37,7 +37,7 @@ Container {
         ImageView {
             visible: row.current || row.pressed
             opacity: row.current ? 1.0 : 0.6
-            imageSource: "asset:///images/row_sel.amd"
+            imageSource: "asset:///images/px/row_sel.amd"
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
         }
@@ -46,33 +46,42 @@ Container {
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Center
             preferredHeight: 84
-            leftPadding: 14
-            rightPadding: 18
+            leftPadding: 12
+            rightPadding: 16
             layout: StackLayout {
                 orientation: LayoutOrientation.LeftToRight
             }
 
             Container {
-                preferredWidth: 60
-                minWidth: 60
+                preferredWidth: 62
+                minWidth: 62
                 verticalAlignment: VerticalAlignment.Center
                 layout: DockLayout {}
-                ImageView {
+                Container {
                     visible: row.showThumb || row.current
-                    imageSource: row.thumb != "" ? row.thumb : "asset:///images/nocover_t.png"
-                    preferredWidth: 56
-                    preferredHeight: 56
                     horizontalAlignment: HorizontalAlignment.Left
                     verticalAlignment: VerticalAlignment.Center
+                    background: Color.create("#5E4E74")
+                    leftPadding: 3
+                    rightPadding: 3
+                    topPadding: 3
+                    bottomPadding: 3
+                    ImageView {
+                        imageSource: row.current ? "asset:///images/px/heart_s.png" : (row.thumb != "" ? row.thumb : "asset:///images/px/nocover_t.png")
+                        preferredWidth: 50
+                        preferredHeight: 50
+                        scalingMethod: row.current ? ScalingMethod.AspectFit : ScalingMethod.AspectFill
+                    }
                 }
                 Label {
                     visible: !(row.showThumb || row.current)
                     text: row.number
                     horizontalAlignment: HorizontalAlignment.Left
                     verticalAlignment: VerticalAlignment.Center
-                    textStyle.color: Color.create("#80ffffff")
+                    textStyle.color: Color.create("#7A6C93")
                     textStyle.fontSize: FontSize.PointValue
                     textStyle.fontSizeValue: 5.5
+                    textStyle.fontWeight: FontWeight.Bold
                 }
             }
 
@@ -84,7 +93,7 @@ Container {
                 }
                 Label {
                     text: row.title
-                    textStyle.color: Color.White
+                    textStyle.color: Color.create("#3B2E52")
                     textStyle.fontSize: FontSize.PointValue
                     textStyle.fontSizeValue: 6.5
                     textStyle.fontWeight: FontWeight.Bold
@@ -94,7 +103,7 @@ Container {
                     visible: row.subtitle != ""
                     text: row.subtitle
                     topMargin: 0
-                    textStyle.color: Color.create("#99ffffff")
+                    textStyle.color: Color.create("#7A6C93")
                     textStyle.fontSize: FontSize.PointValue
                     textStyle.fontSizeValue: 5.5
                 }
@@ -103,7 +112,7 @@ Container {
             Label {
                 text: row.rightText
                 verticalAlignment: VerticalAlignment.Center
-                textStyle.color: Color.create("#99ffffff")
+                textStyle.color: Color.create("#7A6C93")
                 textStyle.fontSize: FontSize.PointValue
                 textStyle.fontSizeValue: 5.5
             }

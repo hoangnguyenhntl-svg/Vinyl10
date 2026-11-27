@@ -1,4 +1,5 @@
 #include "Player.hpp"
+#include "Spectrum.hpp"
 
 #include <bb/multimedia/MediaPlayer>
 #include <bb/multimedia/NowPlayingConnection>
@@ -29,7 +30,10 @@ Player::Player(QObject *parent)
     , m_duration(0)
     , m_shuffle(false)
     , m_repeat(0)
+    , m_spectrum(new Spectrum(this))
 {
+    m_posClock.start();
+    connect(m_spectrum, SIGNAL(analyzed(QString, QByteArray)), this, SLOT(onAnalyzed(QString, QByteArray)));
     qsrand(QDateTime::currentDateTime().toTime_t());
     QSettings s;
     m_shuffle = s.value("shuffle", false).toBool();
@@ -153,7 +157,13 @@ void Player::load(int index, bool autoplay)
     m_player->stop();
     m_player->setSourceUrl(QUrl::fromLocalFile(t.value("path").toString()));
     m_position = 0;
+    m_posClock.restart();
     m_duration = t.value("duration").toInt();
+    m_spec.clear();
+    m_specPath = t.value("path").toString();
+    emit spectrumChanged();
+    if (Spectrum::canAnalyze(m_specPath)) m_spectrum->analyze(m_specPath);
+    else m_spectrum->cancel();
     emit currentChanged();
     emit positionChanged();
     emit durationChanged();
@@ -223,6 +233,7 @@ void Player::seekFraction(double f)
     unsigned int ms = (unsigned int)(qBound(0.0, f, 1.0) * m_duration);
     m_player->seekTime(ms);
     m_position = ms;
+    m_posClock.restart();
     emit positionChanged();
 }
 
@@ -244,6 +255,7 @@ void Player::cycleRepeat()
 void Player::onPosition(unsigned int pos)
 {
     m_position = int(pos);
+    m_posClock.restart();
     m_np->setPosition(pos);
     emit positionChanged();
 }
@@ -260,6 +272,7 @@ void Player::onState(MediaState::Type state)
 {
     bool p = state == MediaState::Started;
     m_np->setMediaState(state);
+    m_posClock.restart();
     if (p != m_playing) { m_playing = p; emit playingChanged(); }
 }
 
@@ -278,3 +291,23 @@ void Player::onPlay() { if (hasCurrent()) m_player->play(); }
 void Player::onPause() { m_player->pause(); }
 void Player::onNext() { next(); }
 void Player::onPrevious() { previous(); }
+
+void Player::onAnalyzed(const QString &path, const QByteArray &data)
+{
+    if (path != m_specPath) return;     // finished for a track we already left
+    m_spec = data;
+    emit spectrumChanged();
+}
+
+QVariantList Player::spectrumNow() const
+{
+    QVariantList out;
+    const int frames = m_spec.size() / Spectrum::BANDS;
+    if (frames <= 0) return out;
+    qint64 pos = m_position;
+    if (m_playing) pos += qMin<qint64>(m_posClock.elapsed(), 500);
+    int fr = qBound(0, int(pos * Spectrum::FPS / 1000), frames - 1);
+    const uchar *p = reinterpret_cast<const uchar *>(m_spec.constData()) + fr * Spectrum::BANDS;
+    for (int b = 0; b < Spectrum::BANDS; ++b) out << int(p[b]);
+    return out;
+}

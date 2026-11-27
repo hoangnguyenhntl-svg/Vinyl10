@@ -1,6 +1,7 @@
 import bb.cascades 1.2
 
-// Floating "now playing" bar at the bottom (like the desktop reference's player bar).
+// "Feeling" bar of the pixel theme: rounded pill with the current track and quick controls.
+// Placed inside a vertical StackLayout (it takes no space while nothing is playing).
 Container {
     id: mini
     signal openNow()
@@ -10,15 +11,16 @@ Container {
     verticalAlignment: VerticalAlignment.Bottom
     leftPadding: 14
     rightPadding: 14
-    bottomPadding: 14
+    topPadding: 6
+    bottomPadding: 8
 
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
-        preferredHeight: 104
+        preferredHeight: 84
         layout: DockLayout {}
 
         ImageView {
-            imageSource: "asset:///images/mini_bg.amd"
+            imageSource: "asset:///images/px/pill.amd"
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
         }
@@ -27,7 +29,8 @@ Container {
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Center
             leftPadding: 18
-            rightPadding: 12
+            rightPadding: 14
+            bottomPadding: 4
             layout: StackLayout {
                 orientation: LayoutOrientation.LeftToRight
             }
@@ -40,18 +43,25 @@ Container {
                 layout: StackLayout {
                     orientation: LayoutOrientation.LeftToRight
                 }
-                ImageView {
-                    imageSource: player.current.thumb ? player.current.thumb : "asset:///images/nocover_t.png"
-                    preferredWidth: 68
-                    preferredHeight: 68
+                Container {
                     verticalAlignment: VerticalAlignment.Center
+                    background: Color.create("#5E4E74")
+                    leftPadding: 3
+                    rightPadding: 3
+                    topPadding: 3
+                    bottomPadding: 3
+                    ImageView {
+                        imageSource: player.current.thumb ? player.current.thumb : "asset:///images/px/nocover_t.png"
+                        preferredWidth: 50
+                        preferredHeight: 50
+                    }
                 }
                 Container {
-                    leftPadding: 16
+                    leftPadding: 14
                     verticalAlignment: VerticalAlignment.Center
                     Label {
                         text: player.current.title ? player.current.title : ""
-                        textStyle.color: Color.White
+                        textStyle.color: Color.create("#3B2E52")
                         textStyle.fontSize: FontSize.PointValue
                         textStyle.fontSizeValue: 6.5
                         textStyle.fontWeight: FontWeight.Bold
@@ -60,7 +70,7 @@ Container {
                     Label {
                         text: player.current.artist ? player.current.artist : ""
                         topMargin: 0
-                        textStyle.color: Color.create("#99ffffff")
+                        textStyle.color: Color.create("#7A6C93")
                         textStyle.fontSize: FontSize.PointValue
                         textStyle.fontSizeValue: 5.5
                     }
@@ -73,49 +83,39 @@ Container {
             }
 
             IconButton {
-                icon: "asset:///images/ic_prev.png"
+                icon: player.playing ? "asset:///images/px/g_pause.png" : "asset:///images/px/g_play.png"
                 size: 64
-                iconSize: 34
-                verticalAlignment: VerticalAlignment.Center
-                onClicked: player.previous()
-            }
-            IconButton {
-                icon: player.playing ? "asset:///images/ic_pause_dark.png" : "asset:///images/ic_play_dark.png"
-                bgImage: "asset:///images/circle_white_s.png"
-                size: 72
-                iconSize: 36
+                iconSize: 44
                 verticalAlignment: VerticalAlignment.Center
                 onClicked: player.toggle()
             }
             IconButton {
-                icon: "asset:///images/ic_next.png"
+                icon: "asset:///images/px/g_next.png"
                 size: 64
-                iconSize: 34
+                iconSize: 44
                 verticalAlignment: VerticalAlignment.Center
                 onClicked: player.next()
             }
         }
 
-        // thin progress line along the bottom edge
+        // pink progress line along the bottom edge
         Container {
-            id: track
-            property real w: 1
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Bottom
-            leftPadding: 44
-            rightPadding: 44
-            bottomPadding: 10
+            leftPadding: 30
+            rightPadding: 30
+            bottomPadding: 9
             Container {
                 id: line
                 property real w: 1
                 horizontalAlignment: HorizontalAlignment.Fill
-                preferredHeight: 3
-                background: Color.create("#33ffffff")
+                preferredHeight: 4
+                background: Color.create("#E8DEF1")
                 layout: DockLayout {}
                 Container {
-                    preferredHeight: 3
+                    preferredHeight: 4
                     preferredWidth: Math.max(1, player.progress * line.w)
-                    background: Color.White
+                    background: Color.create("#F29BB5")
                 }
                 attachedObjects: [
                     LayoutUpdateHandler {

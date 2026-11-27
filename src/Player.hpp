@@ -4,9 +4,12 @@
 #include <QObject>
 #include <QVariant>
 #include <QStringList>
+#include <QByteArray>
+#include <QElapsedTimer>
 #include <bb/multimedia/MediaState>
 
 namespace bb { namespace multimedia { class MediaPlayer; class NowPlayingConnection; } }
+class Spectrum;
 
 class Player : public QObject
 {
@@ -25,6 +28,7 @@ class Player : public QObject
     Q_PROPERTY(int queueIndex READ queueIndex NOTIFY currentChanged)
     Q_PROPERTY(QVariantList favorites READ favorites NOTIFY favoritesChanged)
     Q_PROPERTY(bool currentFavorite READ currentFavorite NOTIFY favoritesChanged)
+    Q_PROPERTY(bool spectrumReady READ spectrumReady NOTIFY spectrumChanged)
 
 public:
     explicit Player(QObject *parent = 0);
@@ -43,6 +47,7 @@ public:
     int queueIndex() const { return m_index; }
     QVariantList favorites() const;
     bool currentFavorite() const;
+    bool spectrumReady() const { return !m_spec.isEmpty(); }
 
     Q_INVOKABLE void playTracks(const QVariantList &tracks, int index);
     Q_INVOKABLE void shuffleTracks(const QVariantList &tracks);
@@ -58,6 +63,8 @@ public:
     Q_INVOKABLE bool isFavorite(const QString &path) const;
     Q_INVOKABLE void toggleFavorite(const QString &path);
     Q_INVOKABLE bool isCurrent(const QString &path) const;
+    // 24 band levels (0..255) of the real audio at the current playback position; empty if not analysed
+    Q_INVOKABLE QVariantList spectrumNow() const;
 
 Q_SIGNALS:
     void currentChanged();
@@ -69,6 +76,7 @@ Q_SIGNALS:
     void queueChanged();
     void favoritesChanged();
     void errorMessage(const QString &message);
+    void spectrumChanged();
 
 private Q_SLOTS:
     void onPosition(unsigned int pos);
@@ -79,6 +87,7 @@ private Q_SLOTS:
     void onPause();
     void onNext();
     void onPrevious();
+    void onAnalyzed(const QString &path, const QByteArray &data);
 
 private:
     void load(int index, bool autoplay);
@@ -98,6 +107,10 @@ private:
     bool m_shuffle;
     int m_repeat;           // 0 off, 1 all, 2 one
     QStringList m_favorites;
+    Spectrum *m_spectrum;
+    QByteArray m_spec;      // frames * Spectrum::BANDS levels for the current track
+    QString m_specPath;
+    QElapsedTimer m_posClock; // time since the last position update (for smooth interpolation)
 };
 
 #endif

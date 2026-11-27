@@ -19,7 +19,7 @@
     </entryPoint>
 
     <name>Vinyl</name>
-    <versionNumber>1.0.0</versionNumber>
+    <versionNumber>1.3.0</versionNumber>
     <buildId>1</buildId>
     <description>Trình phát nhạc cho BB10</description>
     <author>VAM</author>
@@ -45,6 +45,6 @@
     <permission>run_when_backgrounded</permission>
 
     <env var="LD_LIBRARY_PATH" value="app/native/lib:/usr/lib/qt4/lib"/>
-    <env var="CASCADES_THEME" value="dark"/>
+    <env var="CASCADES_THEME" value="bright"/>
 
 </qnx>

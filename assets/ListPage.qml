@@ -61,19 +61,14 @@ Page {
 
     Container {
         layout: DockLayout {}
-        background: Color.create("#1a1214")
-
-        ImageView {
-            imageSource: page.info.bg ? page.info.bg : "asset:///images/bg_default.jpg"
-            scalingMethod: ScalingMethod.AspectFill
-            horizontalAlignment: HorizontalAlignment.Fill
-            verticalAlignment: VerticalAlignment.Fill
-        }
-        Container {
-            horizontalAlignment: HorizontalAlignment.Fill
-            verticalAlignment: VerticalAlignment.Fill
-            background: Color.create("#26000000")
-        }
+        background: gridPaint.imagePaint
+        attachedObjects: [
+            ImagePaintDefinition {
+                id: gridPaint
+                imageSource: "asset:///images/px/grid.png"
+                repeatPattern: RepeatPattern.XY
+            }
+        ]
 
         ListView {
             id: list
@@ -117,25 +112,33 @@ Page {
                                 preferredHeight: 236
                                 layout: DockLayout {}
                                 ImageView {
-                                    imageSource: "asset:///images/vinyl.png"
+                                    imageSource: "asset:///images/px/vinyl.png"
                                     preferredWidth: 220
                                     preferredHeight: 220
                                     translationX: 74
                                     verticalAlignment: VerticalAlignment.Center
                                 }
-                                ImageView {
-                                    imageSource: "asset:///images/shadow.amd"
-                                    preferredWidth: 270
-                                    preferredHeight: 270
-                                    translationX: -17
-                                    translationY: -10
+
+                                Container {
                                     verticalAlignment: VerticalAlignment.Center
-                                }
-                                ImageView {
-                                    imageSource: ListItemData.cover != "" ? ListItemData.cover : "asset:///images/nocover.png"
-                                    preferredWidth: 236
-                                    preferredHeight: 236
-                                    verticalAlignment: VerticalAlignment.Center
+                                    background: Color.create("#5E4E74")
+                                    leftPadding: 4
+                                    rightPadding: 4
+                                    topPadding: 4
+                                    bottomPadding: 4
+                                    Container {
+                                        background: Color.create("#FCFCF0")
+                                        leftPadding: 4
+                                        rightPadding: 4
+                                        topPadding: 4
+                                        bottomPadding: 4
+                                        ImageView {
+                                            imageSource: ListItemData.cover != "" ? ListItemData.cover : "asset:///images/px/nocover.png"
+                                            preferredWidth: 220
+                                            preferredHeight: 220
+                                            scalingMethod: ScalingMethod.AspectFill
+                                        }
+                                    }
                                 }
                             }
                             Container {
@@ -147,7 +150,7 @@ Page {
                                 Label {
                                     text: ListItemData.kindLabel
                                     bottomMargin: 0
-                                    textStyle.color: Color.create("#80ffffff")
+                                    textStyle.color: Color.create("#7A6C93")
                                     textStyle.fontSize: FontSize.PointValue
                                     textStyle.fontSizeValue: 4.5
                                     textStyle.fontWeight: FontWeight.Bold
@@ -158,7 +161,7 @@ Page {
                                     autoSize.maxLineCount: 2
                                     topMargin: 0
                                     bottomMargin: 0
-                                    textStyle.color: Color.White
+                                    textStyle.color: Color.create("#3B2E52")
                                     textStyle.fontSize: FontSize.PointValue
                                     textStyle.fontSizeValue: ListItemData.title.length > 14 ? 9 : 12
                                     textStyle.fontWeight: FontWeight.Bold
@@ -168,7 +171,7 @@ Page {
                                     text: ListItemData.artist
                                     topMargin: 2
                                     bottomMargin: 0
-                                    textStyle.color: Color.create("#f2ffffff")
+                                    textStyle.color: Color.create("#3B2E52")
                                     textStyle.fontSize: FontSize.PointValue
                                     textStyle.fontSizeValue: 6.5
                                     textStyle.fontWeight: FontWeight.Bold
@@ -177,7 +180,7 @@ Page {
                                     text: ListItemData.meta
                                     topMargin: 4
                                     multiline: true
-                                    textStyle.color: Color.create("#99ffffff")
+                                    textStyle.color: Color.create("#7A6C93")
                                     textStyle.fontSize: FontSize.PointValue
                                     textStyle.fontSizeValue: 5
                                 }
@@ -186,7 +189,7 @@ Page {
                                     topMargin: 4
                                     layout: DockLayout {}
                                     ImageView {
-                                        imageSource: "asset:///images/pill_glass.amd"
+                                        imageSource: "asset:///images/px/tile.amd"
                                         horizontalAlignment: HorizontalAlignment.Fill
                                         verticalAlignment: VerticalAlignment.Fill
                                     }
@@ -197,7 +200,7 @@ Page {
                                     bottomPadding: 4
                                     Label {
                                         text: ListItemData.format
-                                        textStyle.color: Color.White
+                                        textStyle.color: Color.create("#3B2E52")
                                         textStyle.fontSize: FontSize.PointValue
                                         textStyle.fontSizeValue: 4.5
                                         textStyle.fontWeight: FontWeight.Bold
@@ -218,7 +221,7 @@ Page {
                                 preferredWidth: 200
                                 layout: DockLayout {}
                                 ImageView {
-                                    imageSource: "asset:///images/pill_white.amd"
+                                    imageSource: "asset:///images/px/tile_sel.amd"
                                     horizontalAlignment: HorizontalAlignment.Fill
                                     verticalAlignment: VerticalAlignment.Fill
                                 }
@@ -229,15 +232,15 @@ Page {
                                         orientation: LayoutOrientation.LeftToRight
                                     }
                                     ImageView {
-                                        imageSource: "asset:///images/ic_play_dark.png"
-                                        preferredWidth: 34
-                                        preferredHeight: 34
+                                        imageSource: "asset:///images/px/g_play.png"
+                                        preferredWidth: 44
+                                        preferredHeight: 44
                                         verticalAlignment: VerticalAlignment.Center
                                     }
                                     Label {
-                                        text: "Phát"
+                                        text: "PHÁT"
                                         verticalAlignment: VerticalAlignment.Center
-                                        textStyle.color: Color.create("#140e0f")
+                                        textStyle.color: Color.create("#3B2E52")
                                         textStyle.fontSize: FontSize.PointValue
                                         textStyle.fontSizeValue: 6.5
                                         textStyle.fontWeight: FontWeight.Bold
@@ -259,7 +262,7 @@ Page {
                                 preferredWidth: 230
                                 layout: DockLayout {}
                                 ImageView {
-                                    imageSource: "asset:///images/pill_glass.amd"
+                                    imageSource: "asset:///images/px/tile.amd"
                                     horizontalAlignment: HorizontalAlignment.Fill
                                     verticalAlignment: VerticalAlignment.Fill
                                 }
@@ -270,15 +273,15 @@ Page {
                                         orientation: LayoutOrientation.LeftToRight
                                     }
                                     ImageView {
-                                        imageSource: "asset:///images/ic_shuffle.png"
-                                        preferredWidth: 32
-                                        preferredHeight: 32
+                                        imageSource: "asset:///images/px/g_shuffle.png"
+                                        preferredWidth: 44
+                                        preferredHeight: 44
                                         verticalAlignment: VerticalAlignment.Center
                                     }
                                     Label {
-                                        text: "Trộn bài"
+                                        text: "TRỘN BÀI"
                                         verticalAlignment: VerticalAlignment.Center
-                                        textStyle.color: Color.White
+                                        textStyle.color: Color.create("#3B2E52")
                                         textStyle.fontSize: FontSize.PointValue
                                         textStyle.fontSizeValue: 6.5
                                         textStyle.fontWeight: FontWeight.Bold
@@ -331,10 +334,10 @@ Page {
             topPadding: 16
             leftPadding: 16
             IconButton {
-                icon: "asset:///images/ic_back.png"
-                bgImage: "asset:///images/circle_glass.png"
-                size: 64
-                iconSize: 34
+                icon: "asset:///images/px/g_back.png"
+                bgImage: "asset:///images/px/btn.amd"
+                size: 68
+                iconSize: 44
                 onClicked: page.navPane.pop()
             }
         }
