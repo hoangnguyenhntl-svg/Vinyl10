@@ -1,11 +1,21 @@
 import bb.cascades 1.3
 
-// Library hub: counts for every collection + scan.
+// Library, as scene 4: header, wave banner titled "Thư viện", list cards with counts.
 Page {
     id: pg
     property variant nav
     property string tabName: "library"
     actionBarVisibility: ChromeVisibility.Hidden
+
+    function fmt(n) {
+        var s = "" + n;
+        var out = "";
+        while (s.length > 3) {
+            out = "." + s.substr(s.length - 3) + out;
+            s = s.substr(0, s.length - 3);
+        }
+        return s + out;
+    }
 
     Container {
         background: pageBg.imagePaint
@@ -19,9 +29,33 @@ Page {
         verticalAlignment: VerticalAlignment.Fill
 
         OxHeader {
-            titleImage: "asset:///images/onyx/h_library.png"
+            logo: true
+            titleText: "ONYX Music"
             onBack: pg.nav.pop()
             onSearch: pg.nav.openSearch()
+        }
+
+        // banner with the section title
+        Container {
+            horizontalAlignment: HorizontalAlignment.Fill
+            preferredHeight: 100
+            layout: DockLayout {}
+            ImageView {
+                imageSource: "asset:///images/onyx/banner.png"
+                horizontalAlignment: HorizontalAlignment.Fill
+                verticalAlignment: VerticalAlignment.Fill
+                scalingMethod: ScalingMethod.AspectFill
+                opacity: 0.85
+            }
+            Label {
+                text: "Thư viện"
+                horizontalAlignment: HorizontalAlignment.Center
+                verticalAlignment: VerticalAlignment.Center
+                textStyle.color: Color.create("#FFFFFF")
+                textStyle.fontSize: FontSize.PointValue
+                textStyle.fontSizeValue: 9
+                textStyle.fontWeight: FontWeight.Bold
+            }
         }
 
         ScrollView {
@@ -31,90 +65,60 @@ Page {
             }
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
-                leftPadding: 16
-                rightPadding: 16
-                topPadding: 10
-                OxButton {
-                    center: false
-                    icon: "asset:///images/onyx/os_song.png"
-                    iconSize: 28
+                leftPadding: 22
+                rightPadding: 22
+                topPadding: 12
+                bottomPadding: 12
+                OxListCard {
+                    selected: true
+                    icon: "asset:///images/onyx/o_song.png"
                     text: "Tất cả bài hát"
-                    note: "" + library.trackCount
+                    count: pg.fmt(library.trackCount)
                     onClicked: pg.nav.openTracks("all", "", "")
                 }
-                OxButton {
-                    topMargin: 8
-                    center: false
-                    icon: "asset:///images/onyx/os_album.png"
-                    iconSize: 28
+                OxListCard {
+                    topMargin: 10
+                    icon: "asset:///images/onyx/o_album.png"
                     text: "Album"
-                    note: "" + library.albumCount
+                    count: pg.fmt(library.albumCount)
                     onClicked: pg.nav.openAlbums()
                 }
-                OxButton {
-                    topMargin: 8
-                    center: false
-                    icon: "asset:///images/onyx/os_artist.png"
-                    iconSize: 28
+                OxListCard {
+                    topMargin: 10
+                    icon: "asset:///images/onyx/o_artist.png"
                     text: "Nghệ sĩ"
-                    note: "" + library.artistCount
+                    count: pg.fmt(library.artistCount)
                     onClicked: pg.nav.openGroups("artist")
                 }
-                OxButton {
-                    topMargin: 8
-                    center: false
-                    icon: "asset:///images/onyx/os_folder.png"
-                    iconSize: 28
-                    text: "Thư mục"
-                    note: "" + library.folderCount
-                    onClicked: pg.nav.openGroups("folder")
-                }
-                OxButton {
-                    topMargin: 8
-                    center: false
-                    icon: "asset:///images/onyx/os_heart.png"
-                    iconSize: 28
+                OxListCard {
+                    topMargin: 10
+                    icon: "asset:///images/onyx/o_heart_off.png"
                     text: "Yêu thích"
-                    note: "" + player.favorites.length
+                    count: pg.fmt(player.favorites.length)
                     onClicked: pg.nav.openTracks("favs", "", "")
                 }
-                OxButton {
-                    topMargin: 8
-                    center: false
-                    icon: "asset:///images/onyx/os_queue.png"
-                    iconSize: 28
+                OxListCard {
+                    topMargin: 10
+                    icon: "asset:///images/onyx/o_folder.png"
+                    text: "Thư mục"
+                    count: pg.fmt(library.folderCount)
+                    onClicked: pg.nav.openGroups("folder")
+                }
+                OxListCard {
+                    topMargin: 10
+                    icon: "asset:///images/onyx/o_queue.png"
                     text: "Hàng đợi"
-                    note: "" + player.queue.length
+                    count: pg.fmt(player.queue.length)
                     onClicked: pg.nav.openQueue()
                 }
-                OxButton {
-                    topMargin: 8
-                    center: false
-                    icon: "asset:///images/onyx/os_playlist.png"
-                    iconSize: 28
-                    text: "Playlist"
-                    note: "sắp có"
-                    active: false
-                }
-                OxButton {
-                    topMargin: 8
-                    bottomMargin: 10
-                    center: false
-                    icon: "asset:///images/onyx/os_refresh.png"
-                    iconSize: 28
+                OxListCard {
+                    topMargin: 10
+                    icon: "asset:///images/onyx/o_refresh.png"
                     text: library.scanning ? "Đang quét nhạc…" : "Quét lại nhạc"
                     active: !library.scanning
                     onClicked: library.rescan()
                 }
             }
-        }
-
-        OxMini {
-            onOpenNow: pg.nav.openNowPlaying()
-        }
-        OxNav {
-            current: "library"
-            onTab: pg.nav.goTab(name)
         }
     }
 }

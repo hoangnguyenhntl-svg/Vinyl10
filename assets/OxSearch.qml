@@ -98,9 +98,5 @@ Page {
         OxMini {
             onOpenNow: pg.nav.openNowPlaying()
         }
-        OxNav {
-            current: ""
-            onTab: pg.nav.goTab(name)
-        }
     }
 }

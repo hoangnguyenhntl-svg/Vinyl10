@@ -19,7 +19,7 @@
     </entryPoint>
 
     <name>ONYX Music</name>
-    <versionNumber>1.6.4</versionNumber>
+    <versionNumber>1.7.0</versionNumber>
     <buildId>1</buildId>
     <description>ONYX Music - trình phát nhạc offline pixel cho BB10</description>
     <author>VAM</author>
@@ -27,6 +27,9 @@
     <icon>
        <image>icon.png</image>
     </icon>
+    <splashScreens>
+       <image>splash_720.png</image>
+    </splashScreens>
 
     <initialWindow>
         <systemChrome>none</systemChrome>
@@ -35,6 +38,7 @@
     </initialWindow>
 
     <asset path="icon.png">icon.png</asset>
+    <asset path="splash_720.png">splash_720.png</asset>
     <asset path="assets">assets</asset>
     <!-- Hub icons (HubNowPlaying.cpp passes /apps/<app-id>/public/res_hub/ to uds_register_client) -->
     <asset path="res_hub" public="true">res_hub</asset>

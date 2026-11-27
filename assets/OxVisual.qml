@@ -1,7 +1,8 @@
 import bb.cascades 1.3
 
-// Visualizer: large real spectrum, mode selector, tap the spectrum for full screen.
-// Milestone A modes: Spectrum Bars, Mirror Bars (the other four come in milestone C).
+// Visualize, as scene 8: big real spectrum, "< mode >" with page dots, mode thumbnails.
+// Tap the spectrum for full screen. Modes available now: Spectrum Bars, Mirror Bars
+// (the other modes of the spec come in milestone C).
 Page {
     id: pg
     property variant nav
@@ -35,26 +36,18 @@ Page {
 
         OxHeader {
             visible: !pg.full
-            titleImage: "asset:///images/onyx/h_visual.png"
+            titleText: "Visualize"
+            showSearch: false
             onBack: pg.nav.pop()
-            onSearch: pg.nav.openSearch()
-        }
-        Label {
-            visible: !pg.full
-            text: player.hasCurrent ? (player.current.title + (player.current.artist ? " · " + player.current.artist : "")) : "Chưa phát bài nào"
-            horizontalAlignment: HorizontalAlignment.Center
-            maxWidth: 680
-            textStyle.color: Color.create("#A79CC0")
-            textStyle.fontSize: FontSize.PointValue
-            textStyle.fontSizeValue: 5.2
         }
 
+        // spectrum area
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
-            leftPadding: 16
-            rightPadding: 16
-            topPadding: 8
+            leftPadding: 24
+            rightPadding: 24
+            topPadding: 10
             layoutProperties: StackLayoutProperties {
                 spaceQuota: 1
             }
@@ -65,8 +58,8 @@ Page {
                 }
             ]
             OxSpectrum {
-                verticalAlignment: VerticalAlignment.Bottom
-                maxH: Math.max(120, Math.round(area.layoutFrame.height) - 12)
+                verticalAlignment: pg.modeIndex == 1 ? VerticalAlignment.Center : VerticalAlignment.Bottom
+                maxH: Math.max(120, Math.round(area.layoutFrame.height) - 20)
                 mirrored: pg.modeIndex == 1
                 active: pg.nav ? pg.nav.top == pg : true
             }
@@ -77,105 +70,128 @@ Page {
             ]
         }
 
-        // mode selector
+        // now playing line
+        Label {
+            visible: !pg.full
+            text: player.hasCurrent ? (player.current.title + (player.current.artist ? " · " + player.current.artist : "")) : "Chưa phát bài nào"
+            topMargin: 6
+            horizontalAlignment: HorizontalAlignment.Center
+            maxWidth: 660
+            textStyle.color: Color.create("#A79CC0")
+            textStyle.fontSize: FontSize.PointValue
+            textStyle.fontSizeValue: 5.2
+        }
+
+        // < mode >
         Container {
             visible: !pg.full
             horizontalAlignment: HorizontalAlignment.Fill
-            leftPadding: 16
-            rightPadding: 16
-            topPadding: 6
-            layout: StackLayout {
-                orientation: LayoutOrientation.LeftToRight
-            }
+            leftPadding: 60
+            rightPadding: 60
+            topPadding: 4
+            layout: DockLayout {}
             OxButton {
-                small: true
-                preferredWidth: 90
-                iconSize: 24
-                icon: "asset:///images/onyx/os_left.png"
+                flat: true
+                horizontalAlignment: HorizontalAlignment.Left
+                preferredWidth: 64
+                preferredHeight: 56
+                iconSize: 34
+                icon: "asset:///images/onyx/o_left.png"
                 onClicked: pg.modeIndex = (pg.modeIndex + pg.modes.length - 1) % pg.modes.length
             }
-            OxButton {
-                leftMargin: 6
-                small: true
+            Label {
                 text: pg.modes[pg.modeIndex]
-                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                horizontalAlignment: HorizontalAlignment.Center
+                verticalAlignment: VerticalAlignment.Center
+                textStyle.color: Color.create("#F5F2FF")
+                textStyle.fontSize: FontSize.PointValue
+                textStyle.fontSizeValue: 7.5
+                textStyle.fontWeight: FontWeight.Bold
             }
             OxButton {
-                leftMargin: 6
-                small: true
-                preferredWidth: 90
-                iconSize: 24
-                icon: "asset:///images/onyx/os_right.png"
+                flat: true
+                horizontalAlignment: HorizontalAlignment.Right
+                preferredWidth: 64
+                preferredHeight: 56
+                iconSize: 34
+                icon: "asset:///images/onyx/o_right.png"
                 onClicked: pg.modeIndex = (pg.modeIndex + 1) % pg.modes.length
             }
         }
-
-        OxSeek {
-            visible: !pg.full
-            topMargin: 4
-        }
-
+        // page dots
         Container {
             visible: !pg.full
-            horizontalAlignment: HorizontalAlignment.Fill
-            leftPadding: 16
-            rightPadding: 16
-            topPadding: 2
+            horizontalAlignment: HorizontalAlignment.Center
             layout: StackLayout {
                 orientation: LayoutOrientation.LeftToRight
             }
-            OxButton {
-                small: true
-                iconSize: 26
-                flat: true
-                icon: "asset:///images/onyx/os_shuffle.png"
-                iconColor: player.shuffle ? "#00DDF5" : "#F5F2FF"
-                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                onClicked: player.toggleShuffle()
+            Container {
+                preferredWidth: 12
+                preferredHeight: 12
+                background: Color.create(pg.modeIndex == 0 ? "#FFFFFF" : "#4B4368")
             }
-            OxButton {
-                leftMargin: 6
-                small: true
-                iconSize: 26
-                flat: true
-                icon: "asset:///images/onyx/os_prev.png"
-                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                onClicked: player.previous()
-            }
-            OxButton {
-                leftMargin: 6
-                round: true
-                iconSize: 26
-                iconColor: "#FFFFFF"
-                icon: player.playing ? "asset:///images/onyx/os_pause.png" : "asset:///images/onyx/os_play.png"
-                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                onClicked: player.toggle()
-            }
-            OxButton {
-                leftMargin: 6
-                small: true
-                iconSize: 26
-                flat: true
-                icon: "asset:///images/onyx/os_next.png"
-                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                onClicked: player.next()
-            }
-            OxButton {
-                leftMargin: 6
-                small: true
-                iconSize: 26
-                flat: true
-                icon: player.repeatMode == 2 ? "asset:///images/onyx/os_repeat1.png" : "asset:///images/onyx/os_repeat.png"
-                iconColor: player.repeatMode != 0 ? "#00DDF5" : "#F5F2FF"
-                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                onClicked: player.cycleRepeat()
+            Container {
+                leftMargin: 12
+                preferredWidth: 12
+                preferredHeight: 12
+                background: Color.create(pg.modeIndex == 1 ? "#FFFFFF" : "#4B4368")
             }
         }
 
-        OxNav {
+        // mode thumbnails
+        Container {
             visible: !pg.full
-            current: "visual"
-            onTab: pg.nav.goTab(name)
+            horizontalAlignment: HorizontalAlignment.Center
+            topPadding: 14
+            bottomPadding: 18
+            layout: StackLayout {
+                orientation: LayoutOrientation.LeftToRight
+            }
+            Container {
+                preferredWidth: 124
+                preferredHeight: 124
+                layout: DockLayout {}
+                ImageView {
+                    imageSource: pg.modeIndex == 0 ? "asset:///images/onyx/card_press.amd" : "asset:///images/onyx/card.amd"
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    verticalAlignment: VerticalAlignment.Fill
+                }
+                ImageView {
+                    imageSource: "asset:///images/onyx/viz_bars.png"
+                    preferredWidth: 112
+                    preferredHeight: 112
+                    horizontalAlignment: HorizontalAlignment.Center
+                    verticalAlignment: VerticalAlignment.Center
+                }
+                gestureHandlers: [
+                    TapHandler {
+                        onTapped: pg.modeIndex = 0
+                    }
+                ]
+            }
+            Container {
+                leftMargin: 20
+                preferredWidth: 124
+                preferredHeight: 124
+                layout: DockLayout {}
+                ImageView {
+                    imageSource: pg.modeIndex == 1 ? "asset:///images/onyx/card_press.amd" : "asset:///images/onyx/card.amd"
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    verticalAlignment: VerticalAlignment.Fill
+                }
+                ImageView {
+                    imageSource: "asset:///images/onyx/viz_mirror.png"
+                    preferredWidth: 112
+                    preferredHeight: 112
+                    horizontalAlignment: HorizontalAlignment.Center
+                    verticalAlignment: VerticalAlignment.Center
+                }
+                gestureHandlers: [
+                    TapHandler {
+                        onTapped: pg.modeIndex = 1
+                    }
+                ]
+            }
         }
     }
 }

@@ -39,3 +39,11 @@ Write-Host "ONYX art imported into $Out"
 # rounded corners on the placeholder covers (same look as the C++ cover cache)
 [OnyxImport]::RoundCorners((Join-Path $Out 'o_nocover.png'), 16)
 [OnyxImport]::RoundCorners((Join-Path $Out 'o_nocover_t.png'), 8)
+
+# scene mockup extras: header logo, vertical "more", palette icon, visualizer thumbnails, splash
+Add-Type -Path (Join-Path $PSScriptRoot 'OnyxScenes.cs') -ReferencedAssemblies System.Drawing
+[OnyxScenes]::Logo($Icon, $Out)
+[OnyxScenes]::RotateIcon($Out, 'more', 'more_v')
+[OnyxScenes]::Palette($Out)
+[OnyxScenes]::VizThumbs($Out)
+[OnyxScenes]::Splash((Join-Path $art 'background.png'), $Icon, (Join-Path (Split-Path -Parent $Icon) 'splash_720.png'))

@@ -212,9 +212,5 @@ Page {
         OxMini {
             onOpenNow: pg.nav.openNowPlaying()
         }
-        OxNav {
-            current: "library"
-            onTab: pg.nav.goTab(name)
-        }
     }
 }

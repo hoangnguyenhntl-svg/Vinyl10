@@ -115,21 +115,33 @@ NavigationPane {
         }
     ]
 
-    // ======================= HOME =======================
+    // ======================= HOME (scene 1) =======================
+    //   [≡]   [logo] ONYX Music   [search]
+    //   neon wave banner (real spectrum over it while playing)
+    //   Bài hát | Album | Nghệ sĩ | Yêu thích   (rounded tiles with counts)
+    //   Nghe gần đây: row of rounded covers
+    //   mini player
     Page {
         id: home
         property string tabName: "home"
         property int recentCount: 0
+        property bool menuOpen: false
         actionBarVisibility: ChromeVisibility.Hidden
 
-        function greeting() {
-            var h = new Date().getHours();
-            return h < 11 ? "Chào buổi sáng" : (h < 14 ? "Chào buổi trưa" : (h < 18 ? "Chào buổi chiều" : "Chào buổi tối"));
-        }
         function reloadRecent() {
             recentModel.clear();
             recentModel.append(library.tracksByPaths(player.recent));
             home.recentCount = recentModel.size();
+        }
+        function fmt(n) {
+            // 1248 -> "1.248"
+            var s = "" + n;
+            var out = "";
+            while (s.length > 3) {
+                out = "." + s.substr(s.length - 3) + out;
+                s = s.substr(0, s.length - 3);
+            }
+            return s + out;
         }
         onCreationCompleted: {
             library.libraryChanged.connect(home.reloadRecent);
@@ -147,210 +159,217 @@ NavigationPane {
             ]
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
+            layout: DockLayout {}
 
-            OxHeader {
-                titleImage: "asset:///images/onyx/h_home.png"
-                showBack: false
-                onSearch: nav.openSearch()
-            }
-
-            // waveform banner: live spectrum while playing, ONYX logo otherwise
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
-                leftPadding: 16
-                rightPadding: 16
-                topPadding: 10
+                verticalAlignment: VerticalAlignment.Fill
+
+                OxHeader {
+                    logo: true
+                    titleText: "ONYX Music"
+                    backIcon: "asset:///images/onyx/o_menu.png"
+                    onBack: home.menuOpen = !home.menuOpen
+                    onSearch: nav.openSearch()
+                }
+
+                // neon wave banner
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
-                    preferredHeight: 120
-                    layout: DockLayout {}
-                    ImageView {
-                        imageSource: "asset:///images/onyx/banner.png"
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        verticalAlignment: VerticalAlignment.Fill
-                        scalingMethod: ScalingMethod.AspectFill
-                        opacity: player.playing && player.spectrumReady ? 0.35 : 1.0
-                    }
-                    OxSpectrum {
-                        verticalAlignment: VerticalAlignment.Bottom
-                        maxH: 100
-                        active: nav.top == home
-                    }
+                    leftPadding: 16
+                    rightPadding: 16
+                    topPadding: 2
                     Container {
-                        leftPadding: 22
-                        topPadding: 12
-                        Label {
-                            text: home.greeting()
-                            bottomMargin: 0
-                            textStyle.color: Color.create("#FFFFFF")
-                            textStyle.fontSize: FontSize.PointValue
-                            textStyle.fontSizeValue: 9
-                            textStyle.fontWeight: FontWeight.Bold
+                        horizontalAlignment: HorizontalAlignment.Fill
+                        preferredHeight: 104
+                        layout: DockLayout {}
+                        ImageView {
+                            imageSource: "asset:///images/onyx/banner.png"
+                            horizontalAlignment: HorizontalAlignment.Fill
+                            verticalAlignment: VerticalAlignment.Fill
+                            scalingMethod: ScalingMethod.AspectFill
+                            opacity: player.playing && player.spectrumReady ? 0.4 : 1.0
                         }
-                        Label {
-                            text: library.trackCount + " bài hát · " + library.albumCount + " album"
-                            topMargin: 0
-                            textStyle.color: Color.create("#E6DFFF")
-                            textStyle.fontSize: FontSize.PointValue
-                            textStyle.fontSizeValue: 5.5
+                        Container {
+                            horizontalAlignment: HorizontalAlignment.Fill
+                            verticalAlignment: VerticalAlignment.Bottom
+                            leftPadding: 24
+                            rightPadding: 24
+                            bottomPadding: 6
+                            OxSpectrum {
+                                maxH: 88
+                                active: nav.top == home
+                            }
                         }
                     }
                 }
-            }
 
-            // empty library
-            Container {
-                visible: library.trackCount == 0
-                horizontalAlignment: HorizontalAlignment.Fill
-                leftPadding: 16
-                rightPadding: 16
-                topPadding: 16
-                Label {
-                    text: library.scanning ? "Đang quét nhạc…" : "Chưa có nhạc. Chép MP3 / FLAC / M4A vào thư mục Music trên máy hoặc thẻ nhớ rồi bấm Quét nhạc."
-                    multiline: true
-                    textStyle.color: Color.create("#A79CC0")
-                    textStyle.fontSize: FontSize.PointValue
-                    textStyle.fontSizeValue: 6
-                }
-                OxButton {
-                    topMargin: 10
-                    icon: "asset:///images/onyx/os_refresh.png"
-                    text: library.scanning ? "Đang quét…" : "Quét nhạc"
-                    active: !library.scanning
-                    onClicked: library.rescan()
-                }
-            }
-
-            // four shortcuts
-            Container {
-                visible: library.trackCount > 0
-                horizontalAlignment: HorizontalAlignment.Fill
-                leftPadding: 16
-                rightPadding: 16
-                topPadding: 10
+                // empty library
                 Container {
+                    visible: library.trackCount == 0
                     horizontalAlignment: HorizontalAlignment.Fill
+                    leftPadding: 16
+                    rightPadding: 16
+                    topPadding: 16
+                    Label {
+                        text: library.scanning ? "Đang quét nhạc…" : "Chưa có nhạc. Chép MP3 / FLAC / M4A vào thư mục Music trên máy hoặc thẻ nhớ rồi bấm Quét nhạc."
+                        multiline: true
+                        textStyle.color: Color.create("#A79CC0")
+                        textStyle.fontSize: FontSize.PointValue
+                        textStyle.fontSizeValue: 6
+                    }
+                    OxButton {
+                        topMargin: 10
+                        icon: "asset:///images/onyx/o_refresh.png"
+                        text: library.scanning ? "Đang quét…" : "Quét nhạc"
+                        active: !library.scanning
+                        onClicked: library.rescan()
+                    }
+                }
+
+                // four tiles
+                Container {
+                    visible: library.trackCount > 0
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    leftPadding: 16
+                    rightPadding: 16
+                    topPadding: 12
                     layout: StackLayout {
                         orientation: LayoutOrientation.LeftToRight
                     }
-                    OxButton {
-                        center: false
-                        iconColor: "#C084FC"
+                    OxTile {
                         icon: "asset:///images/onyx/o_song.png"
-                        iconSize: 30
                         text: "Bài hát"
-                        note: "" + library.trackCount
+                        count: home.fmt(library.trackCount)
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                         onClicked: nav.openTracks("all", "", "")
                     }
-                    OxButton {
-                        leftMargin: 8
-                        center: false
-                        iconColor: "#C084FC"
+                    OxTile {
+                        leftMargin: 10
                         icon: "asset:///images/onyx/o_album.png"
-                        iconSize: 30
                         text: "Album"
-                        note: "" + library.albumCount
+                        count: home.fmt(library.albumCount)
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                         onClicked: nav.openAlbums()
                     }
-                }
-                Container {
-                    topMargin: 8
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    layout: StackLayout {
-                        orientation: LayoutOrientation.LeftToRight
-                    }
-                    OxButton {
-                        center: false
-                        iconColor: "#C084FC"
+                    OxTile {
+                        leftMargin: 10
                         icon: "asset:///images/onyx/o_artist.png"
-                        iconSize: 30
                         text: "Nghệ sĩ"
-                        note: "" + library.artistCount
+                        count: home.fmt(library.artistCount)
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                         onClicked: nav.openGroups("artist")
                     }
-                    OxButton {
-                        leftMargin: 8
-                        center: false
-                        iconColor: "#C084FC"
+                    OxTile {
+                        leftMargin: 10
                         icon: "asset:///images/onyx/o_heart.png"
-                        iconSize: 30
                         text: "Yêu thích"
-                        note: "" + player.favorites.length
+                        count: home.fmt(player.favorites.length)
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                         onClicked: nav.openTracks("favs", "", "")
                     }
                 }
-            }
 
-            // recently played
-            Container {
-                visible: library.trackCount > 0
-                horizontalAlignment: HorizontalAlignment.Fill
-                leftPadding: 16
-                topPadding: 12
-                bottomPadding: 8
+                // recently played: row of covers
                 Label {
+                    visible: library.trackCount > 0
                     text: "Nghe gần đây"
+                    topMargin: 14
+                    bottomMargin: 6
+                    translationX: 20
                     textStyle.color: Color.create("#F5F2FF")
                     textStyle.fontSize: FontSize.PointValue
-                    textStyle.fontSizeValue: 7
+                    textStyle.fontSizeValue: 8
                     textStyle.fontWeight: FontWeight.Bold
                 }
-            }
-            Container {
-                horizontalAlignment: HorizontalAlignment.Fill
-                verticalAlignment: VerticalAlignment.Fill
-                layoutProperties: StackLayoutProperties {
-                    spaceQuota: 1
-                }
-                layout: DockLayout {}
-                Label {
-                    visible: library.trackCount > 0 && home.recentCount == 0
-                    text: "Chưa nghe bài nào"
-                    horizontalAlignment: HorizontalAlignment.Center
-                    verticalAlignment: VerticalAlignment.Top
-                    textStyle.color: Color.create("#A79CC0")
-                    textStyle.fontSize: FontSize.PointValue
-                    textStyle.fontSizeValue: 5.5
-                }
-                ListView {
-                    id: recentList
-                    property string currentPath: player.current.path ? player.current.path : ""
+                Container {
+                    visible: library.trackCount > 0
                     horizontalAlignment: HorizontalAlignment.Fill
                     verticalAlignment: VerticalAlignment.Fill
-                    scrollIndicatorMode: ScrollIndicatorMode.None
-                    dataModel: ArrayDataModel {
-                        id: recentModel
+                    leftPadding: 16
+                    rightPadding: 16
+                    layoutProperties: StackLayoutProperties {
+                        spaceQuota: 1
                     }
-                    listItemComponents: [
-                        ListItemComponent {
-                            OxRow {
-                                id: rr
-                                title: ListItemData.title
-                                subtitle: ListItemData.artist
-                                thumb: ListItemData.thumb ? ListItemData.thumb : ""
-                                current: ListItemData.path == rr.ListItem.view.currentPath
-                                pressed: rr.ListItem.active
-                            }
+                    layout: DockLayout {}
+                    Label {
+                        visible: home.recentCount == 0
+                        text: "Chưa nghe bài nào"
+                        horizontalAlignment: HorizontalAlignment.Left
+                        verticalAlignment: VerticalAlignment.Top
+                        textStyle.color: Color.create("#A79CC0")
+                        textStyle.fontSize: FontSize.PointValue
+                        textStyle.fontSizeValue: 5.5
+                    }
+                    ListView {
+                        id: recentList
+                        horizontalAlignment: HorizontalAlignment.Fill
+                        preferredHeight: 136
+                        scrollIndicatorMode: ScrollIndicatorMode.None
+                        layout: StackListLayout {
+                            orientation: LayoutOrientation.LeftToRight
                         }
-                    ]
-                    onTriggered: {
-                        var list = [];
-                        for (var i = 0; i < recentModel.size(); ++i) list.push(recentModel.value(i));
-                        player.playTracks(list, indexPath[0]);
+                        dataModel: ArrayDataModel {
+                            id: recentModel
+                        }
+                        listItemComponents: [
+                            ListItemComponent {
+                                Container {
+                                    id: rc
+                                    rightPadding: 12
+                                    ImageView {
+                                        imageSource: ListItemData.cover ? ListItemData.cover : "asset:///images/onyx/o_nocover.png"
+                                        preferredWidth: 136
+                                        preferredHeight: 136
+                                        scalingMethod: ScalingMethod.AspectFit
+                                        opacity: rc.ListItem.active ? 0.6 : 1.0
+                                    }
+                                }
+                            }
+                        ]
+                        onTriggered: {
+                            var list = [];
+                            for (var i = 0; i < recentModel.size(); ++i) list.push(recentModel.value(i));
+                            player.playTracks(list, indexPath[0]);
+                        }
                     }
+                }
+
+                OxMini {
+                    bottomPadding: 10
+                    onOpenNow: nav.openNowPlaying()
                 }
             }
 
-            OxMini {
-                onOpenNow: nav.openNowPlaying()
+            // ≡ menu
+            Container {
+                visible: home.menuOpen
+                horizontalAlignment: HorizontalAlignment.Fill
+                verticalAlignment: VerticalAlignment.Fill
+                background: Color.create("#000000")
+                opacity: 0.35
+                gestureHandlers: [
+                    TapHandler {
+                        onTapped: home.menuOpen = false
+                    }
+                ]
             }
-            OxNav {
-                current: "home"
-                onTab: nav.goTab(name)
+            OxMenu {
+                visible: home.menuOpen
+                horizontalAlignment: HorizontalAlignment.Left
+                verticalAlignment: VerticalAlignment.Top
+                items: [
+                    { "icon": "asset:///images/onyx/o_library.png", "text": "Thư viện", "key": "library" },
+                    { "icon": "asset:///images/onyx/o_player.png", "text": "Đang phát", "key": "player" },
+                    { "icon": "asset:///images/onyx/o_visual.png", "text": "Visualize", "key": "visual" },
+                    { "icon": "asset:///images/onyx/o_queue.png", "text": "Hàng đợi", "key": "queue" },
+                    { "icon": "asset:///images/onyx/o_settings.png", "text": "Cài đặt", "key": "settings" }
+                ]
+                onPicked: {
+                    home.menuOpen = false;
+                    if (key == "queue") nav.openQueue();
+                    else nav.goTab(key);
+                }
             }
         }
     }

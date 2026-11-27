@@ -75,15 +75,6 @@ Container {
                 ]
             }
             OxButton {
-                flat: true
-                preferredWidth: 56
-                preferredHeight: 60
-                verticalAlignment: VerticalAlignment.Center
-                iconSize: 30
-                icon: "asset:///images/onyx/o_prev.png"
-                onClicked: player.previous()
-            }
-            OxButton {
                 round: true
                 preferredWidth: 64
                 preferredHeight: 60

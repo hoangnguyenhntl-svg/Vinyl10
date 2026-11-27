@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.7.0 – screens follow the scene mockups (untested on device)
+Reference: `G:\Muzix app bb10\Ảnh ChatGPT 22_57_4x … -1..10.png` (owner's 10 scene mockups).
+- No bottom navigation bar any more (the Q20 has a hardware Back key). Home has a ≡ menu
+  (Thư viện, Đang phát, Visualize, Hàng đợi, Cài đặt); Now Playing has a ⋮ menu.
+- Header: centred app logo + "ONYX Music" (Home, Library, Now Playing) or back + left title.
+- Home (scene 1): wave banner with live spectrum, 4 tiles with counts (Bài hát, Album,
+  Nghệ sĩ, Yêu thích — Playlist comes with milestone B), "Nghe gần đây" row of covers,
+  mini player (play/pause + next).
+- Now Playing (scene 3): centred rounded cover, centred title/artist, full-width spectrum,
+  seek, transport; ♡ and ⋮ in the header.
+- Library (scene 4): banner titled "Thư viện", list cards with icon box and counts.
+- Albums (scene 5): plain grid of rounded covers with bold title and artist.
+- Visualize (scene 8): big spectrum, "< mode >" with page dots, mode thumbnails.
+- Settings (scene 10): list cards with icon, subtitle and chevron.
+- Splash screen (scene 2) `splash_720.png`.
+- Not built yet (no feature behind them): Playlist (scene 6), Equalizer (scene 7),
+  Lyrics (scene 9).
+
 ## 1.6.4 (untested on device)
 - Fix: dark square corners around the rounded covers (owner report). Covers are stored with
   transparent rounded corners, but sat on a square dark frame; frames removed (Now Playing,

@@ -1,7 +1,7 @@
 import bb.cascades 1.3
 
-// Settings: scan, visualizer, power saver, queue, shortcuts, about.
-// EQ and sleep timer belong to later milestones and show a disabled state.
+// Settings, as scene 10: list cards with icon box, title, subtitle and chevron.
+// Equalizer and sleep timer belong to later milestones and show a disabled state.
 Page {
     id: pg
     property variant nav
@@ -22,9 +22,9 @@ Page {
         verticalAlignment: VerticalAlignment.Fill
 
         OxHeader {
-            titleImage: "asset:///images/onyx/h_settings.png"
+            titleText: "Cài đặt"
+            showSearch: false
             onBack: pg.nav.pop()
-            onSearch: pg.nav.openSearch()
         }
 
         ScrollView {
@@ -34,161 +34,103 @@ Page {
             }
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
-                leftPadding: 16
-                rightPadding: 16
-                topPadding: 10
-                bottomPadding: 10
+                leftPadding: 20
+                rightPadding: 20
+                topPadding: 8
+                bottomPadding: 14
 
-                Container {
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    layout: StackLayout {
-                        orientation: LayoutOrientation.LeftToRight
-                    }
-                    OxButton {
-                        center: false
-                        iconSize: 28
-                        icon: "asset:///images/onyx/os_refresh.png"
-                        text: library.scanning ? "Đang quét…" : "Quét nhạc"
-                        active: !library.scanning
-                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                        onClicked: library.rescan()
-                    }
-                    OxButton {
-                        leftMargin: 8
-                        center: false
-                        iconSize: 28
-                        icon: "asset:///images/onyx/os_visual.png"
-                        text: "Visualizer"
-                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                        onClicked: pg.nav.goTab("visual")
-                    }
+                OxListCard {
+                    icon: "asset:///images/onyx/o_palette.png"
+                    text: "Giao diện"
+                    subtitle: "Tối (Dark)"
+                    chevron: true
+                }
+                OxListCard {
+                    topMargin: 8
+                    icon: "asset:///images/onyx/o_visual.png"
+                    text: "Hiệu ứng visualizer"
+                    subtitle: "Spectrum Bars · Mirror Bars"
+                    chevron: true
+                    onClicked: pg.nav.goTab("visual")
+                }
+                OxListCard {
+                    topMargin: 8
+                    icon: "asset:///images/onyx/o_eq.png"
+                    text: "Equalizer"
+                    subtitle: "Sắp có"
+                    chevron: true
+                    active: false
+                }
+                OxListCard {
+                    topMargin: 8
+                    icon: "asset:///images/onyx/o_keyboard.png"
+                    text: "Phím tắt"
+                    subtitle: "Phím của BlackBerry Classic"
+                    chevron: true
+                    selected: pg.showKeys
+                    onClicked: pg.showKeys = !pg.showKeys
                 }
                 Container {
-                    topMargin: 8
+                    visible: pg.showKeys
                     horizontalAlignment: HorizontalAlignment.Fill
-                    layout: StackLayout {
-                        orientation: LayoutOrientation.LeftToRight
-                    }
-                    OxButton {
-                        center: false
-                        iconSize: 28
-                        icon: "asset:///images/onyx/os_eq.png"
-                        text: "Equalizer"
-                        note: "sắp có"
-                        active: false
-                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                    }
-                    OxButton {
-                        leftMargin: 8
-                        center: false
-                        iconSize: 28
-                        icon: "asset:///images/onyx/os_timer.png"
-                        text: "Hẹn giờ tắt"
-                        note: "sắp có"
-                        active: false
-                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                    leftPadding: 22
+                    rightPadding: 14
+                    topPadding: 8
+                    bottomPadding: 4
+                    Label {
+                        multiline: true
+                        text: "Space: phát / tạm dừng\nS: trộn bài\nR: lặp lại\nV: Visualize\nN / B: bài tiếp / bài trước (màn Đang phát, Visualize)\nGiữ lâu một bài: phát tiếp theo, thêm hàng đợi, yêu thích"
+                        textStyle.color: Color.create("#E6DFFF")
+                        textStyle.fontSize: FontSize.PointValue
+                        textStyle.fontSizeValue: 5.5
                     }
                 }
-                Container {
+                OxListCard {
                     topMargin: 8
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    layout: StackLayout {
-                        orientation: LayoutOrientation.LeftToRight
-                    }
-                    OxButton {
-                        center: false
-                        iconSize: 28
-                        icon: "asset:///images/onyx/os_queue.png"
-                        text: "Hàng đợi"
-                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                        onClicked: pg.nav.openQueue()
-                    }
-                    OxButton {
-                        leftMargin: 8
-                        center: false
-                        iconSize: 28
-                        icon: "asset:///images/onyx/os_keyboard.png"
-                        text: "Phím tắt"
-                        selected: pg.showKeys
-                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                        onClicked: pg.showKeys = !pg.showKeys
-                    }
+                    icon: "asset:///images/onyx/o_storage.png"
+                    text: "Bộ nhớ"
+                    subtitle: library.scanning ? "Đang quét nhạc…" : (library.trackCount + " bài · " + library.folderCount + " thư mục · chạm để quét lại")
+                    chevron: true
+                    active: !library.scanning
+                    onClicked: library.rescan()
                 }
-                OxButton {
+                OxListCard {
                     topMargin: 8
-                    center: false
-                    iconSize: 28
-                    icon: "asset:///images/onyx/os_storage.png"
-                    text: "Tiết kiệm pin (visualizer chậm hơn)"
-                    note: pg.saver ? "BẬT" : "TẮT"
+                    icon: "asset:///images/onyx/o_more.png"
+                    text: "Khác"
+                    subtitle: "Tiết kiệm pin (visualizer chậm hơn): " + (pg.saver ? "BẬT" : "TẮT")
+                    chevron: true
                     selected: pg.saver
                     onClicked: {
                         pg.saver = !pg.saver;
                         player.setSetting("saver", pg.saver);
                     }
                 }
-
-                // keyboard shortcuts
-                Container {
-                    visible: pg.showKeys
-                    topMargin: 12
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    background: Color.create("#2E2650")
-                    leftPadding: 2
-                    rightPadding: 2
-                    topPadding: 2
-                    bottomPadding: 2
-                    Container {
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        background: Color.create("#1C1633")
-                        leftPadding: 14
-                        rightPadding: 14
-                        topPadding: 10
-                        bottomPadding: 10
-                        Label {
-                            text: "Phím tắt"
-                            textStyle.color: Color.create("#C084FC")
-                            textStyle.fontSize: FontSize.PointValue
-                            textStyle.fontSizeValue: 6.5
-                            textStyle.fontWeight: FontWeight.Bold
-                        }
-                        Label {
-                            multiline: true
-                            text: "Space: phát / tạm dừng\nS: trộn bài\nR: lặp lại\nV: visualizer\nN / B: bài tiếp / bài trước (màn Now Playing, Visualizer)\nGiữ lâu một bài: phát tiếp theo, thêm hàng đợi, yêu thích"
-                            textStyle.color: Color.create("#F5F2FF")
-                            textStyle.fontSize: FontSize.PointValue
-                            textStyle.fontSizeValue: 5.5
-                        }
-                    }
+                OxListCard {
+                    topMargin: 8
+                    icon: "asset:///images/onyx/o_timer.png"
+                    text: "Hẹn giờ tắt"
+                    subtitle: "Sắp có"
+                    chevron: true
+                    active: false
                 }
 
-                // about
-                Container {
+                Label {
                     topMargin: 16
-                    Label {
-                        text: "Giới thiệu"
-                        textStyle.color: Color.create("#C084FC")
-                        textStyle.fontSize: FontSize.PointValue
-                        textStyle.fontSizeValue: 6.5
-                        textStyle.fontWeight: FontWeight.Bold
-                    }
-                    Label {
-                        multiline: true
-                        text: "Trình phát nhạc offline cho BlackBerry Q20 · không cần mạng\n" + library.trackCount + " bài · " + library.albumCount + " album · " + library.artistCount + " nghệ sĩ · " + library.folderCount + " thư mục\nPhổ âm thật cho MP3 / FLAC (minimp3, dr_flac)"
-                        textStyle.color: Color.create("#A79CC0")
-                        textStyle.fontSize: FontSize.PointValue
-                        textStyle.fontSizeValue: 5.2
-                    }
+                    text: "Giới thiệu"
+                    textStyle.color: Color.create("#C084FC")
+                    textStyle.fontSize: FontSize.PointValue
+                    textStyle.fontSizeValue: 6.5
+                    textStyle.fontWeight: FontWeight.Bold
+                }
+                Label {
+                    multiline: true
+                    text: "ONYX Music – trình phát nhạc offline cho BlackBerry Q20\n" + library.trackCount + " bài · " + library.albumCount + " album · " + library.artistCount + " nghệ sĩ · " + library.folderCount + " thư mục\nPhổ âm thật cho MP3 / FLAC (minimp3, dr_flac)"
+                    textStyle.color: Color.create("#A79CC0")
+                    textStyle.fontSize: FontSize.PointValue
+                    textStyle.fontSizeValue: 5.2
                 }
             }
-        }
-
-        OxMini {
-            onOpenNow: pg.nav.openNowPlaying()
-        }
-        OxNav {
-            current: "settings"
-            onTab: pg.nav.goTab(name)
         }
     }
 }

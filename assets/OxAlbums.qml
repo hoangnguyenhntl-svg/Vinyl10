@@ -50,9 +50,9 @@ Page {
                 }
                 layout: GridListLayout {
                     columnCount: 2
-                    cellAspectRatio: 0.86
-                    horizontalCellSpacing: 10
-                    verticalCellSpacing: 10
+                    cellAspectRatio: 0.9
+                    horizontalCellSpacing: 24
+                    verticalCellSpacing: 12
                 }
                 listItemComponents: [
                     ListItemComponent {
@@ -60,42 +60,32 @@ Page {
                             id: cell
                             horizontalAlignment: HorizontalAlignment.Fill
                             verticalAlignment: VerticalAlignment.Fill
-                            layout: DockLayout {}
+                            opacity: cell.ListItem.active ? 0.6 : 1.0
                             ImageView {
-                                imageSource: cell.ListItem.active ? "asset:///images/onyx/card_press.amd" : "asset:///images/onyx/card.amd"
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                verticalAlignment: VerticalAlignment.Fill
+                                imageSource: ListItemData.cover ? ListItemData.cover : "asset:///images/onyx/o_nocover.png"
+                                horizontalAlignment: HorizontalAlignment.Center
+                                preferredWidth: 250
+                                preferredHeight: 250
+                                scalingMethod: ScalingMethod.AspectFit
                             }
                             Container {
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                verticalAlignment: VerticalAlignment.Fill
-                                leftPadding: 8
-                                rightPadding: 8
-                                topPadding: 8
-                                ImageView {
-                                    imageSource: ListItemData.cover ? ListItemData.cover : "asset:///images/onyx/o_nocover.png"
-                                    horizontalAlignment: HorizontalAlignment.Fill
-                                    preferredHeight: 214
-                                    scalingMethod: ScalingMethod.AspectFit
+                                horizontalAlignment: HorizontalAlignment.Center
+                                preferredWidth: 250
+                                Label {
+                                    text: ListItemData.title
+                                    topMargin: 6
+                                    bottomMargin: 0
+                                    textStyle.color: Color.create("#F5F2FF")
+                                    textStyle.fontSize: FontSize.PointValue
+                                    textStyle.fontSizeValue: 6.5
+                                    textStyle.fontWeight: FontWeight.Bold
                                 }
-                                Container {
-                                    leftPadding: 4
-                                    rightPadding: 4
-                                    Label {
-                                        text: ListItemData.title
-                                        bottomMargin: 0
-                                        textStyle.color: Color.create("#F5F2FF")
-                                        textStyle.fontSize: FontSize.PointValue
-                                        textStyle.fontSizeValue: 5.8
-                                        textStyle.fontWeight: FontWeight.Bold
-                                    }
-                                    Label {
-                                        text: ListItemData.artist
-                                        topMargin: 0
-                                        textStyle.color: Color.create("#A79CC0")
-                                        textStyle.fontSize: FontSize.PointValue
-                                        textStyle.fontSizeValue: 5
-                                    }
+                                Label {
+                                    text: ListItemData.artist
+                                    topMargin: 0
+                                    textStyle.color: Color.create("#A79CC0")
+                                    textStyle.fontSize: FontSize.PointValue
+                                    textStyle.fontSizeValue: 5.6
                                 }
                             }
                         }
@@ -106,14 +96,6 @@ Page {
                     pg.nav.openTracks("album", a.key, a.title);
                 }
             }
-        }
-
-        OxMini {
-            onOpenNow: pg.nav.openNowPlaying()
-        }
-        OxNav {
-            current: "library"
-            onTab: pg.nav.goTab(name)
         }
     }
 }

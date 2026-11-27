@@ -36,8 +36,9 @@ OTHER_FILES += \
     assets/OxGroups.qml \
     assets/OxHeader.qml \
     assets/OxLibrary.qml \
+    assets/OxListCard.qml \
+    assets/OxMenu.qml \
     assets/OxMini.qml \
-    assets/OxNav.qml \
     assets/OxNow.qml \
     assets/OxQueue.qml \
     assets/OxRow.qml \
@@ -45,6 +46,7 @@ OTHER_FILES += \
     assets/OxSeek.qml \
     assets/OxSettings.qml \
     assets/OxSpectrum.qml \
+    assets/OxTile.qml \
     assets/OxTracks.qml \
     assets/OxVisual.qml
 
