@@ -6,6 +6,7 @@
 #include <QStringList>
 #include <QByteArray>
 #include <QElapsedTimer>
+#include <QUrl>
 #include <bb/multimedia/MediaState>
 
 namespace bb { namespace multimedia { class MediaPlayer; class NowPlayingConnection; } }
@@ -89,12 +90,15 @@ private Q_SLOTS:
     void onNext();
     void onPrevious();
     void onAnalyzed(const QString &path, const QByteArray &data);
+    void onNpAcquired();
+    void onNpRevoked();
 
 private:
     void load(int index, bool autoplay);
     int nextIndex(bool userAction) const;
     void buildOrder();
     void updateNowPlaying();
+    QUrl nowPlayingIcon(const QVariantMap &t);
     void saveSettings() const;
 
     bb::multimedia::MediaPlayer *m_player;
@@ -113,6 +117,7 @@ private:
     QByteArray m_spec;      // frames * Spectrum::BANDS levels for the current track
     QString m_specPath;
     QElapsedTimer m_posClock; // time since the last position update (for smooth interpolation)
+    int m_npIconFlip;         // alternates the shared cover file name so the system reloads it
 };
 
 #endif

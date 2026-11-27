@@ -9,6 +9,11 @@
 #include <QUrl>
 #include <QtGlobal>
 #include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QStringList>
+#include <QDebug>
+#include <bb/multimedia/OverlayStyle>
 
 using namespace bb::multimedia;
 
@@ -33,6 +38,7 @@ Player::Player(QObject *parent)
     , m_repeat(0)
     , m_spectrum(new Spectrum(this))
     , m_hub(new HubNowPlaying(this))
+    , m_npIconFlip(0)
 {
     m_posClock.start();
     connect(m_spectrum, SIGNAL(analyzed(QString, QByteArray)), this, SLOT(onAnalyzed(QString, QByteArray)));
@@ -54,6 +60,9 @@ Player::Player(QObject *parent)
     connect(m_np, SIGNAL(pause()), this, SLOT(onPause()));
     connect(m_np, SIGNAL(next()), this, SLOT(onNext()));
     connect(m_np, SIGNAL(previous()), this, SLOT(onPrevious()));
+    // acquire() is asynchronous: metadata sent before acquired() can be dropped, so resend it then
+    connect(m_np, SIGNAL(acquired()), this, SLOT(onNpAcquired()));
+    connect(m_np, SIGNAL(revoked()), this, SLOT(onNpRevoked()));
 }
 
 QVariantMap Player::current() const
@@ -188,9 +197,10 @@ void Player::updateNowPlaying()
     md[MetaData::Artist] = t.value("artist");
     md[MetaData::Album] = t.value("album");
     m_np->setMetaData(md);
-    const QString cover = t.value("cover").toString();
-    if (!cover.isEmpty()) m_np->setIconUrl(QUrl(cover));
+    m_np->setIconUrl(nowPlayingIcon(t));
+    m_np->setOverlayStyle(OverlayStyle::Fancy);
     m_np->setDuration(m_duration);
+    m_np->setPosition(m_position);
     m_np->setNextEnabled(m_queue.size() > 1);
     m_np->setPreviousEnabled(true);
 }
@@ -320,4 +330,35 @@ QVariantList Player::spectrumNow() const
     const uchar *p = reinterpret_cast<const uchar *>(m_spec.constData()) + fr * Spectrum::BANDS;
     for (int b = 0; b < Spectrum::BANDS; ++b) out << int(p[b]);
     return out;
+}
+void Player::onNpAcquired()
+{
+    qDebug() << "[NowPlaying] acquired";
+    if (!hasCurrent()) return;
+    updateNowPlaying();
+    m_np->setMediaState(m_playing ? MediaState::Started : MediaState::Paused);
+}
+
+void Player::onNpRevoked()
+{
+    qDebug() << "[NowPlaying] revoked (another app took the media controls)";
+}
+
+// The lock-screen / volume overlay is drawn by a system service that cannot read this app's
+// sandbox, so the cover is copied to the shared folder (access_shared). Falls back to the
+// public Hub icon of the app.
+QUrl Player::nowPlayingIcon(const QVariantMap &t)
+{
+    const QString shared = QString::fromLatin1("/accounts/1000/shared/misc");
+    const QString src = QUrl(t.value("cover").toString()).toLocalFile();
+    if (!src.isEmpty() && QFile::exists(src) && QDir(shared).exists()) {
+        m_npIconFlip = 1 - m_npIconFlip;
+        const QString dst = shared + QString::fromLatin1("/.vinyl_np_%1.png").arg(m_npIconFlip);
+        QFile::remove(dst);
+        if (QFile::copy(src, dst)) return QUrl::fromLocalFile(dst);
+        qWarning() << "[NowPlaying] cover copy failed" << dst;
+    }
+    QStringList parts = QDir::homePath().split(QLatin1Char('/'), QString::SkipEmptyParts);
+    QString appId = parts.size() >= 2 ? parts.at(parts.size() - 2) : QString();
+    return QUrl::fromLocalFile(QString::fromLatin1("/apps/%1/public/res_hub/ic_hub.png").arg(appId));
 }
