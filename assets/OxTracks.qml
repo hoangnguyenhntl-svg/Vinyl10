@@ -85,18 +85,12 @@ Page {
             layout: StackLayout {
                 orientation: LayoutOrientation.LeftToRight
             }
-            Container {
-                background: Color.create("#A855F7")
-                leftPadding: 3
-                rightPadding: 3
-                topPadding: 3
-                bottomPadding: 3
-                ImageView {
-                    imageSource: pg.cover != "" ? pg.cover : "asset:///images/onyx/o_nocover.png"
-                    preferredWidth: 120
-                    preferredHeight: 120
-                    scalingMethod: ScalingMethod.AspectFill
-                }
+            ImageView {
+                imageSource: pg.cover != "" ? pg.cover : "asset:///images/onyx/o_nocover.png"
+                preferredWidth: 120
+                preferredHeight: 120
+                minWidth: 120
+                scalingMethod: ScalingMethod.AspectFit
             }
             Container {
                 leftPadding: 14

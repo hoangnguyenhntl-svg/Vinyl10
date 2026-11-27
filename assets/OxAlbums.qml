@@ -60,30 +60,34 @@ Page {
                             id: cell
                             horizontalAlignment: HorizontalAlignment.Fill
                             verticalAlignment: VerticalAlignment.Fill
-                            background: cell.ListItem.active ? Color.create("#00DDF5") : Color.create("#2E2650")
-                            leftPadding: 2
-                            rightPadding: 2
-                            topPadding: 2
-                            bottomPadding: 2
+                            layout: DockLayout {}
+                            ImageView {
+                                imageSource: cell.ListItem.active ? "asset:///images/onyx/card_press.amd" : "asset:///images/onyx/card.amd"
+                                horizontalAlignment: HorizontalAlignment.Fill
+                                verticalAlignment: VerticalAlignment.Fill
+                            }
                             Container {
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 verticalAlignment: VerticalAlignment.Fill
-                                background: Color.create("#1C1633")
+                                leftPadding: 8
+                                rightPadding: 8
+                                topPadding: 8
                                 ImageView {
                                     imageSource: ListItemData.cover ? ListItemData.cover : "asset:///images/onyx/o_nocover.png"
                                     horizontalAlignment: HorizontalAlignment.Fill
-                                    preferredHeight: 230
-                                    scalingMethod: ScalingMethod.AspectFill
+                                    preferredHeight: 214
+                                    scalingMethod: ScalingMethod.AspectFit
                                 }
                                 Container {
-                                    leftPadding: 8
-                                    rightPadding: 8
+                                    leftPadding: 4
+                                    rightPadding: 4
                                     Label {
                                         text: ListItemData.title
                                         bottomMargin: 0
                                         textStyle.color: Color.create("#F5F2FF")
                                         textStyle.fontSize: FontSize.PointValue
                                         textStyle.fontSizeValue: 5.8
+                                        textStyle.fontWeight: FontWeight.Bold
                                     }
                                     Label {
                                         text: ListItemData.artist

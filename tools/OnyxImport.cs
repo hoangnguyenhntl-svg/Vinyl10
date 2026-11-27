@@ -141,6 +141,26 @@ public static class OnyxImport
         }
     }
 
+    // make the corners of a picture transparent (rounded rect), like the C++ cover cache
+    public static void RoundCorners(string path, float radius)
+    {
+        Bitmap outB;
+        using (Bitmap src = new Bitmap(path))
+        {
+            outB = new Bitmap(src.Width, src.Height, PixelFormat.Format32bppArgb);
+            using (Graphics g = Graphics.FromImage(outB))
+            using (GraphicsPath gp = RoundRect(new RectangleF(0, 0, src.Width, src.Height), radius))
+            using (TextureBrush tb = new TextureBrush(src))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Color.Transparent);
+                g.FillPath(tb, gp);
+            }
+        }
+        outB.Save(path, ImageFormat.Png);
+        outB.Dispose();
+    }
+
     // darken the left part of a picture so overlaid text stays readable
     public static void ShadeLeft(string path, double frac, int maxAlpha)
     {

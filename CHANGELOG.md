@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.4 (untested on device)
+- Fix: dark square corners around the rounded covers (owner report). Covers are stored with
+  transparent rounded corners, but sat on a square dark frame; frames removed (Now Playing,
+  album / artist header), album grid cells are now rounded cards, placeholder covers rounded too.
+
 ## 1.6.3 (untested on device)
 - Fix: spectrum invisible in 1.6.2 (owner report). The `spec_bar` 9-slice needed 14 px of side
   margins but bars are ~12 px wide. Bars are now a solid body with tinted rounded cap images;

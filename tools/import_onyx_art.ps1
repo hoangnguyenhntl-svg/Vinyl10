@@ -35,3 +35,7 @@ Copy-Item (Join-Path $Out 'os_play.png') (Join-Path $Out 'os_player.png') -Force
 [OnyxImport]::BarCaps($Out)
 [OnyxImport]::Circle($Out, 'play_circle', 96, '#C026D3', '#7C3AED')
 Write-Host "ONYX art imported into $Out"
+
+# rounded corners on the placeholder covers (same look as the C++ cover cache)
+[OnyxImport]::RoundCorners((Join-Path $Out 'o_nocover.png'), 16)
+[OnyxImport]::RoundCorners((Join-Path $Out 'o_nocover_t.png'), 8)

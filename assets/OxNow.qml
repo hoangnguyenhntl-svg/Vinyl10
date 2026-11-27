@@ -61,19 +61,13 @@ Page {
                 layout: StackLayout {
                     orientation: LayoutOrientation.LeftToRight
                 }
-                Container {
-                    background: Color.create("#2E2650")
-                    leftPadding: 2
-                    rightPadding: 2
-                    topPadding: 2
-                    bottomPadding: 2
-                    ImageView {
-                        imageSource: player.current.cover ? player.current.cover : "asset:///images/onyx/o_nocover.png"
-                        preferredWidth: 252
-                        preferredHeight: 252
-                        minWidth: 252
-                        scalingMethod: ScalingMethod.AspectFill
-                    }
+                // covers are stored with rounded transparent corners: no frame behind them
+                ImageView {
+                    imageSource: player.current.cover ? player.current.cover : "asset:///images/onyx/o_nocover.png"
+                    preferredWidth: 256
+                    preferredHeight: 256
+                    minWidth: 256
+                    scalingMethod: ScalingMethod.AspectFit
                 }
                 Container {
                     leftPadding: 20
