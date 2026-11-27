@@ -6,7 +6,7 @@ QT += declarative gui
 LIBS += -lbbcascades -lbb -lbbmultimedia -lQtGui
 INCLUDEPATH += src
 # minimp3 / dr_flac are C99
-QMAKE_CFLAGS += -std=gnu99
+QMAKE_CFLAGS += -Wc,-std=gnu99
 INCLUDEPATH += $$(QNX_TARGET)/usr/include/qt4/QtGui
 
 HEADERS += \
