@@ -1,6 +1,7 @@
 import bb.cascades 1.3
 
-// 64 px ONYX header: [◀]  pixel title (image) or text title  [🔍], purple rule below.
+// 64 px ONYX header: [←]  title  [search]. Flat line icons, bold white title.
+// titleImage is kept for compatibility: the old pixel heading names map to text titles.
 Container {
     id: hdr
     property string titleImage: ""
@@ -10,59 +11,61 @@ Container {
     signal back()
     signal search()
 
+    function titleFor(img) {
+        var map = {
+            "h_home": "ONYX Music", "h_library": "Thư viện", "h_songs": "Tất cả bài hát",
+            "h_favs": "Yêu thích", "h_albums": "Album", "h_artists": "Nghệ sĩ",
+            "h_folders": "Thư mục", "h_search": "Tìm kiếm", "h_now": "Đang phát",
+            "h_visual": "Phổ âm", "h_queue": "Hàng đợi", "h_settings": "Cài đặt",
+            "h_recent": "Nghe gần đây"
+        };
+        var m = /(h_[a-z]+)\.png$/.exec(img);
+        return m && map[m[1]] ? map[m[1]] : "";
+    }
+
     horizontalAlignment: HorizontalAlignment.Fill
-    leftPadding: 16
-    rightPadding: 16
-    topPadding: 8
+    leftPadding: 8
+    rightPadding: 8
+    topPadding: 6
+    bottomPadding: 2
 
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
-        preferredHeight: 52
+        preferredHeight: 56
         layout: DockLayout {}
         OxButton {
             visible: hdr.showBack
+            flat: true
             horizontalAlignment: HorizontalAlignment.Left
             verticalAlignment: VerticalAlignment.Center
-            preferredWidth: 52
-            preferredHeight: 52
-            icon: "asset:///images/onyx/os_back.png"
-            iconSize: 28
-            small: true
+            preferredWidth: 60
+            preferredHeight: 56
+            icon: "asset:///images/onyx/o_back.png"
+            iconSize: 32
             onClicked: hdr.back()
         }
-        ImageView {
-            visible: hdr.titleImage != ""
-            imageSource: hdr.titleImage
-            horizontalAlignment: HorizontalAlignment.Center
-            verticalAlignment: VerticalAlignment.Center
-        }
         Label {
-            visible: hdr.titleImage == ""
-            text: hdr.titleText
-            horizontalAlignment: HorizontalAlignment.Center
+            text: hdr.titleText != "" ? hdr.titleText : hdr.titleFor(hdr.titleImage)
+            horizontalAlignment: hdr.showBack ? HorizontalAlignment.Center : HorizontalAlignment.Left
             verticalAlignment: VerticalAlignment.Center
-            maxWidth: 500
+            leftMargin: 0
+            translationX: hdr.showBack ? 0 : 12
+            maxWidth: 520
             textStyle.color: Color.create("#F5F2FF")
             textStyle.fontSize: FontSize.PointValue
-            textStyle.fontSizeValue: 8
+            textStyle.fontSizeValue: hdr.showBack ? 8 : 9.5
             textStyle.fontWeight: FontWeight.Bold
         }
         OxButton {
             visible: hdr.showSearch
+            flat: true
             horizontalAlignment: HorizontalAlignment.Right
             verticalAlignment: VerticalAlignment.Center
-            preferredWidth: 52
-            preferredHeight: 52
-            icon: "asset:///images/onyx/os_search.png"
-            iconSize: 28
-            small: true
+            preferredWidth: 60
+            preferredHeight: 56
+            icon: "asset:///images/onyx/o_search.png"
+            iconSize: 32
             onClicked: hdr.search()
         }
-    }
-    Container {
-        horizontalAlignment: HorizontalAlignment.Fill
-        topMargin: 8
-        preferredHeight: 2
-        background: Color.create("#5E3592")
     }
 }

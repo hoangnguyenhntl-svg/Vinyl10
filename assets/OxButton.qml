@@ -1,7 +1,9 @@
 import bb.cascades 1.3
 
-// ONYX bordered pixel button: optional white pixel icon (tinted) + text.
-// selected = purple fill, active = disabled look (spec: visible disabled state), pressed = cyan border.
+// ONYX rounded button: 9-slice card background, line icon (tinted) + text.
+// selected = purple pill, pressed = cyan outline, active=false = dimmed (visible disabled state).
+// flat = no background (header / transport icons), round = gradient play circle.
+// vertical = icon above the text (bottom navigation).
 Container {
     id: btn
     property string icon: ""
@@ -9,8 +11,11 @@ Container {
     property bool selected: false
     property bool active: true
     property bool small: false
+    property bool flat: false
+    property bool round: false
+    property bool vertical: false
     property int iconSize: btn.small ? 32 : 40
-    property string iconColor: "#F5F2FF"
+    property string iconColor: btn.selected ? "#FFFFFF" : "#F5F2FF"
     property bool center: true
     property string note: ""          // muted text on the right (counts)
     signal clicked()
@@ -18,26 +23,36 @@ Container {
     property bool pressedNow: false
     preferredHeight: btn.small ? 52 : 64
     horizontalAlignment: HorizontalAlignment.Fill
-    background: btn.pressedNow ? Color.create("#00DDF5") : (btn.selected ? Color.create("#A855F7") : Color.create(btn.active ? "#5E3592" : "#2E2445"))
-    leftPadding: 3
-    rightPadding: 3
-    topPadding: 3
-    bottomPadding: 3
     layout: DockLayout {}
+
+    ImageView {
+        visible: !btn.flat && !btn.round
+        imageSource: btn.pressedNow ? "asset:///images/onyx/card_press.amd" : (btn.selected ? "asset:///images/onyx/pill_sel.amd" : "asset:///images/onyx/card.amd")
+        horizontalAlignment: HorizontalAlignment.Fill
+        verticalAlignment: VerticalAlignment.Fill
+    }
+    ImageView {
+        visible: btn.round
+        imageSource: "asset:///images/onyx/play_circle.png"
+        preferredWidth: btn.preferredHeight
+        preferredHeight: btn.preferredHeight
+        horizontalAlignment: HorizontalAlignment.Center
+        verticalAlignment: VerticalAlignment.Center
+        opacity: btn.pressedNow ? 0.7 : 1.0
+    }
 
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
-        background: btn.selected ? Color.create("#9333EA") : Color.create("#191329")
-        leftPadding: 12
-        rightPadding: 12
+        leftPadding: btn.vertical ? 2 : 14
+        rightPadding: btn.vertical ? 2 : 14
         layout: DockLayout {}
         Container {
             horizontalAlignment: btn.center ? HorizontalAlignment.Center : HorizontalAlignment.Left
             verticalAlignment: VerticalAlignment.Center
-            opacity: btn.active ? 1.0 : 0.35
+            opacity: btn.active ? (btn.flat && btn.pressedNow ? 0.6 : 1.0) : 0.35
             layout: StackLayout {
-                orientation: LayoutOrientation.LeftToRight
+                orientation: btn.vertical ? LayoutOrientation.TopToBottom : LayoutOrientation.LeftToRight
             }
             ImageView {
                 visible: btn.icon != ""
@@ -45,16 +60,20 @@ Container {
                 filterColor: Color.create(btn.iconColor)
                 preferredWidth: btn.iconSize
                 preferredHeight: btn.iconSize
+                horizontalAlignment: HorizontalAlignment.Center
                 verticalAlignment: VerticalAlignment.Center
             }
             Label {
                 visible: btn.text != ""
                 text: btn.text
-                leftMargin: btn.icon != "" ? 10 : 0
+                leftMargin: btn.icon != "" && !btn.vertical ? 10 : 0
+                topMargin: 0
+                horizontalAlignment: HorizontalAlignment.Center
                 verticalAlignment: VerticalAlignment.Center
-                textStyle.color: Color.create("#F5F2FF")
+                textStyle.color: Color.create(btn.selected ? "#FFFFFF" : (btn.vertical ? "#A79CC0" : "#F5F2FF"))
                 textStyle.fontSize: FontSize.PointValue
-                textStyle.fontSizeValue: btn.small ? 5.5 : 6.5
+                textStyle.fontSizeValue: btn.vertical ? 4.6 : (btn.small ? 5.5 : 6.5)
+                textStyle.fontWeight: btn.selected || !btn.vertical ? FontWeight.Bold : FontWeight.Normal
             }
         }
         Label {

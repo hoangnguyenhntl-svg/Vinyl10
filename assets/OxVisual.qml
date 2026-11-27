@@ -23,7 +23,13 @@ Page {
     ]
 
     Container {
-        background: Color.create("#0D0A19")
+        background: pageBg.imagePaint
+        attachedObjects: [
+            ImagePaintDefinition {
+                id: pageBg
+                imageSource: "asset:///images/onyx/bg.png"
+            }
+        ]
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
 
@@ -121,6 +127,7 @@ Page {
             OxButton {
                 small: true
                 iconSize: 26
+                flat: true
                 icon: "asset:///images/onyx/os_shuffle.png"
                 iconColor: player.shuffle ? "#00DDF5" : "#F5F2FF"
                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -130,15 +137,16 @@ Page {
                 leftMargin: 6
                 small: true
                 iconSize: 26
+                flat: true
                 icon: "asset:///images/onyx/os_prev.png"
                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                 onClicked: player.previous()
             }
             OxButton {
                 leftMargin: 6
-                small: true
+                round: true
                 iconSize: 26
-                selected: true
+                iconColor: "#FFFFFF"
                 icon: player.playing ? "asset:///images/onyx/os_pause.png" : "asset:///images/onyx/os_play.png"
                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                 onClicked: player.toggle()
@@ -147,6 +155,7 @@ Page {
                 leftMargin: 6
                 small: true
                 iconSize: 26
+                flat: true
                 icon: "asset:///images/onyx/os_next.png"
                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                 onClicked: player.next()
@@ -155,6 +164,7 @@ Page {
                 leftMargin: 6
                 small: true
                 iconSize: 26
+                flat: true
                 icon: player.repeatMode == 2 ? "asset:///images/onyx/os_repeat1.png" : "asset:///images/onyx/os_repeat.png"
                 iconColor: player.repeatMode != 0 ? "#00DDF5" : "#F5F2FF"
                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }

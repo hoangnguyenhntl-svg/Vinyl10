@@ -20,21 +20,22 @@ Container {
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Center
-            preferredHeight: 4
-            background: Color.create("#3A2F55")
+            preferredHeight: 6
+            background: Color.create("#2E2650")
         }
         Container {
             verticalAlignment: VerticalAlignment.Center
-            preferredHeight: 4
+            preferredHeight: 6
             preferredWidth: Math.max(1, sk.frac * sk.w)
-            background: Color.create("#F329E8")
+            background: Color.create("#C026D3")
         }
-        Container {
+        // round knob (gradient circle)
+        ImageView {
             verticalAlignment: VerticalAlignment.Center
-            preferredWidth: 20
-            preferredHeight: 20
-            translationX: Math.max(0, Math.min(sk.w - 20, sk.frac * sk.w - 10))
-            background: Color.create("#F329E8")
+            imageSource: "asset:///images/onyx/play_circle.png"
+            preferredWidth: 24
+            preferredHeight: 24
+            translationX: Math.max(0, Math.min(sk.w - 24, sk.frac * sk.w - 12))
         }
         attachedObjects: [
             LayoutUpdateHandler {

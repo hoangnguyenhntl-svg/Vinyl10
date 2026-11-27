@@ -58,7 +58,13 @@ Page {
     }
 
     Container {
-        background: Color.create("#0D0A19")
+        background: pageBg.imagePaint
+        attachedObjects: [
+            ImagePaintDefinition {
+                id: pageBg
+                imageSource: "asset:///images/onyx/bg.png"
+            }
+        ]
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
 

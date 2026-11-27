@@ -122,6 +122,10 @@ NavigationPane {
         property int recentCount: 0
         actionBarVisibility: ChromeVisibility.Hidden
 
+        function greeting() {
+            var h = new Date().getHours();
+            return h < 11 ? "Chào buổi sáng" : (h < 14 ? "Chào buổi trưa" : (h < 18 ? "Chào buổi chiều" : "Chào buổi tối"));
+        }
         function reloadRecent() {
             recentModel.clear();
             recentModel.append(library.tracksByPaths(player.recent));
@@ -134,7 +138,13 @@ NavigationPane {
         }
 
         Container {
-            background: Color.create("#0D0A19")
+            background: pageBg.imagePaint
+            attachedObjects: [
+                ImagePaintDefinition {
+                    id: pageBg
+                    imageSource: "asset:///images/onyx/bg.png"
+                }
+            ]
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
 
@@ -152,29 +162,37 @@ NavigationPane {
                 topPadding: 10
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
-                    background: Color.create("#A855F7")
-                    leftPadding: 3
-                    rightPadding: 3
-                    topPadding: 3
-                    bottomPadding: 3
-                    Container {
+                    preferredHeight: 120
+                    layout: DockLayout {}
+                    ImageView {
+                        imageSource: "asset:///images/onyx/banner.png"
                         horizontalAlignment: HorizontalAlignment.Fill
-                        background: Color.create("#191329")
-                        preferredHeight: 92
-                        leftPadding: 8
-                        rightPadding: 8
-                        topPadding: 6
-                        layout: DockLayout {}
-                        ImageView {
-                            imageSource: "asset:///images/onyx/logo_banner.png"
-                            horizontalAlignment: HorizontalAlignment.Center
-                            verticalAlignment: VerticalAlignment.Center
-                            opacity: player.playing && player.spectrumReady ? 0.18 : 1.0
+                        verticalAlignment: VerticalAlignment.Fill
+                        scalingMethod: ScalingMethod.AspectFill
+                        opacity: player.playing && player.spectrumReady ? 0.35 : 1.0
+                    }
+                    OxSpectrum {
+                        verticalAlignment: VerticalAlignment.Bottom
+                        maxH: 100
+                        active: nav.top == home
+                    }
+                    Container {
+                        leftPadding: 22
+                        topPadding: 12
+                        Label {
+                            text: home.greeting()
+                            bottomMargin: 0
+                            textStyle.color: Color.create("#FFFFFF")
+                            textStyle.fontSize: FontSize.PointValue
+                            textStyle.fontSizeValue: 9
+                            textStyle.fontWeight: FontWeight.Bold
                         }
-                        OxSpectrum {
-                            verticalAlignment: VerticalAlignment.Bottom
-                            maxH: 80
-                            active: nav.top == home
+                        Label {
+                            text: library.trackCount + " bài hát · " + library.albumCount + " album"
+                            topMargin: 0
+                            textStyle.color: Color.create("#E6DFFF")
+                            textStyle.fontSize: FontSize.PointValue
+                            textStyle.fontSizeValue: 5.5
                         }
                     }
                 }
@@ -217,8 +235,9 @@ NavigationPane {
                     }
                     OxButton {
                         center: false
-                        icon: "asset:///images/onyx/os_song.png"
-                        iconSize: 28
+                        iconColor: "#C084FC"
+                        icon: "asset:///images/onyx/o_song.png"
+                        iconSize: 30
                         text: "Bài hát"
                         note: "" + library.trackCount
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -227,8 +246,9 @@ NavigationPane {
                     OxButton {
                         leftMargin: 8
                         center: false
-                        icon: "asset:///images/onyx/os_album.png"
-                        iconSize: 28
+                        iconColor: "#C084FC"
+                        icon: "asset:///images/onyx/o_album.png"
+                        iconSize: 30
                         text: "Album"
                         note: "" + library.albumCount
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -243,8 +263,9 @@ NavigationPane {
                     }
                     OxButton {
                         center: false
-                        icon: "asset:///images/onyx/os_artist.png"
-                        iconSize: 28
+                        iconColor: "#C084FC"
+                        icon: "asset:///images/onyx/o_artist.png"
+                        iconSize: 30
                         text: "Nghệ sĩ"
                         note: "" + library.artistCount
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -253,8 +274,9 @@ NavigationPane {
                     OxButton {
                         leftMargin: 8
                         center: false
-                        icon: "asset:///images/onyx/os_heart.png"
-                        iconSize: 28
+                        iconColor: "#C084FC"
+                        icon: "asset:///images/onyx/o_heart.png"
+                        iconSize: 30
                         text: "Yêu thích"
                         note: "" + player.favorites.length
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -270,8 +292,12 @@ NavigationPane {
                 leftPadding: 16
                 topPadding: 12
                 bottomPadding: 8
-                ImageView {
-                    imageSource: "asset:///images/onyx/h_recent.png"
+                Label {
+                    text: "Nghe gần đây"
+                    textStyle.color: Color.create("#F5F2FF")
+                    textStyle.fontSize: FontSize.PointValue
+                    textStyle.fontSizeValue: 7
+                    textStyle.fontWeight: FontWeight.Bold
                 }
             }
             Container {

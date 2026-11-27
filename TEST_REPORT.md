@@ -12,7 +12,8 @@ reports and `vinyl_log.txt` (2026-11-27). Nothing below is claimed without that 
 | NowPlaying volume overlay (unlocked) | 1.4.1 | PASS | owner |
 | NowPlaying on lock screen | 1.4.1 | FAIL | owner; log shows acquired + metadata + icon exists, so it is OS behaviour, cause unknown |
 | 9-slice backgrounds | ≤1.4.1 | FAIL → fixed in 1.4.2 | log: `nineslicemargins` not recognised |
-| ONYX UI (1.5.0) | 1.5.0 | NOT TESTED | builds in CI only |
+| ONYX UI (1.5.0) | 1.5.0 | FAIL → fixed in 1.5.1 | log: `filterColor` needs bb.cascades 1.3 |
+| ONYX UI kit (ChatGPT art, rounded cards) | 1.6.0 | NOT TESTED | kit preview approved by owner; CI build only |
 | FLAC spectrum, M4A "unavailable" state | 1.5.0 | NOT TESTED | |
 | Search accent folding, folders, queue edit | 1.5.0 | NOT TESTED | |
 | Keyboard shortcuts, trackpad | 1.5.0 | NOT TESTED | trackpad focus traversal not implemented yet |

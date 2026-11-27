@@ -1,6 +1,6 @@
 import bb.cascades 1.3
 
-// Bordered list row: thumbnail (or icon), title, subtitle, right text / play glyph.
+// Rounded list row card: thumbnail (or icon), title, subtitle, right text / play glyph.
 Container {
     id: row
     property string title: ""
@@ -18,37 +18,38 @@ Container {
 
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
-        background: row.current ? Color.create("#A855F7") : (row.pressed ? Color.create("#00DDF5") : Color.create("#5E3592"))
-        leftPadding: 2
-        rightPadding: 2
-        topPadding: 2
-        bottomPadding: 2
+        preferredHeight: 76
+        layout: DockLayout {}
+        ImageView {
+            imageSource: row.pressed ? "asset:///images/onyx/card_press.amd" : (row.current ? "asset:///images/onyx/card_sel.amd" : "asset:///images/onyx/card.amd")
+            horizontalAlignment: HorizontalAlignment.Fill
+            verticalAlignment: VerticalAlignment.Fill
+        }
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
-            background: row.current ? Color.create("#2A1A4A") : Color.create("#191329")
-            preferredHeight: 68
-            leftPadding: 8
-            rightPadding: 14
+            verticalAlignment: VerticalAlignment.Fill
+            leftPadding: 10
+            rightPadding: 16
             layout: StackLayout {
                 orientation: LayoutOrientation.LeftToRight
             }
             Container {
                 verticalAlignment: VerticalAlignment.Center
-                preferredWidth: 52
-                preferredHeight: 52
-                minWidth: 52
+                preferredWidth: 56
+                preferredHeight: 56
+                minWidth: 56
                 layout: DockLayout {}
                 ImageView {
                     visible: row.icon == ""
                     imageSource: row.thumb != "" ? row.thumb : "asset:///images/onyx/o_nocover_t.png"
-                    preferredWidth: 52
-                    preferredHeight: 52
+                    preferredWidth: 56
+                    preferredHeight: 56
                     scalingMethod: ScalingMethod.AspectFill
                 }
                 ImageView {
                     visible: row.icon != ""
                     imageSource: row.icon
-                    filterColor: Color.create("#A855F7")
+                    filterColor: Color.create("#C084FC")
                     preferredWidth: 40
                     preferredHeight: 40
                     horizontalAlignment: HorizontalAlignment.Center
@@ -56,7 +57,7 @@ Container {
                 }
             }
             Container {
-                leftPadding: 12
+                leftPadding: 14
                 verticalAlignment: VerticalAlignment.Center
                 layoutProperties: StackLayoutProperties {
                     spaceQuota: 1
@@ -64,9 +65,10 @@ Container {
                 Label {
                     text: row.title
                     bottomMargin: 0
-                    textStyle.color: Color.create("#F5F2FF")
+                    textStyle.color: Color.create(row.current ? "#E9D5FF" : "#F5F2FF")
                     textStyle.fontSize: FontSize.PointValue
                     textStyle.fontSizeValue: 6.2
+                    textStyle.fontWeight: FontWeight.Bold
                 }
                 Label {
                     visible: row.subtitle != ""
@@ -87,10 +89,10 @@ Container {
             }
             ImageView {
                 visible: row.rightText == ""
-                imageSource: "asset:///images/onyx/os_play.png"
-                filterColor: row.current ? Color.create("#F329E8") : Color.create("#F5F2FF")
-                preferredWidth: 22
-                preferredHeight: 22
+                imageSource: row.current ? "asset:///images/onyx/os_visual.png" : "asset:///images/onyx/os_play.png"
+                filterColor: row.current ? Color.create("#F329E8") : Color.create("#A79CC0")
+                preferredWidth: 26
+                preferredHeight: 26
                 verticalAlignment: VerticalAlignment.Center
             }
         }

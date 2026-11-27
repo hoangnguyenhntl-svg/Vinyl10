@@ -1,6 +1,6 @@
 # ONYX Music (BB10)
 
-Offline pixel-art music player for the BlackBerry Classic Q20 (BB10 10.3, 720×720), built
+Offline music player (dark purple ONYX UI) for the BlackBerry Classic Q20 (BB10 10.3, 720×720), built
 with Cascades/QML + C++. Formerly "Vinyl"; the package id `com.vinyl.player10` is kept so new
 builds install over old ones.
 

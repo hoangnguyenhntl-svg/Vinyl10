@@ -19,7 +19,7 @@
     </entryPoint>
 
     <name>ONYX Music</name>
-    <versionNumber>1.5.1</versionNumber>
+    <versionNumber>1.6.0</versionNumber>
     <buildId>1</buildId>
     <description>ONYX Music - trình phát nhạc offline pixel cho BB10</description>
     <author>VAM</author>

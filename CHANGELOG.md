@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.0 – ONYX UI kit (untested on device)
+- New look from the approved UI kit (G:\ONYX-UI-Kit.png): ChatGPT-generated line icons,
+  neon wave banner, dark purple page background, purple gradient app icon (also Hub icon),
+  sunset placeholder cover.
+- Rounded 9-slice cards for buttons, list rows, mini-player and bottom navigation;
+  gradient round play button; flat transport icons; round seek knob.
+- Text titles instead of pixel heading images; Vietnamese bottom-nav labels;
+  greeting + library counts on the Home banner (live real spectrum over it while playing).
+- Spectrum bars use a magenta → violet → cyan gradient.
+
 ## 1.5.1
 - Fix: app did not start. `ImageView.filterColor` needs `import bb.cascades 1.3` (BB10 10.3); all QML now imports 1.3. Device log: `"ImageView.filterColor" is not available in bb.cascades 1.2`.
 

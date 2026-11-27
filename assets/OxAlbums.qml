@@ -17,7 +17,13 @@ Page {
     }
 
     Container {
-        background: Color.create("#0D0A19")
+        background: pageBg.imagePaint
+        attachedObjects: [
+            ImagePaintDefinition {
+                id: pageBg
+                imageSource: "asset:///images/onyx/bg.png"
+            }
+        ]
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
 
@@ -54,7 +60,7 @@ Page {
                             id: cell
                             horizontalAlignment: HorizontalAlignment.Fill
                             verticalAlignment: VerticalAlignment.Fill
-                            background: cell.ListItem.active ? Color.create("#00DDF5") : Color.create("#5E3592")
+                            background: cell.ListItem.active ? Color.create("#00DDF5") : Color.create("#2E2650")
                             leftPadding: 2
                             rightPadding: 2
                             topPadding: 2
@@ -62,7 +68,7 @@ Page {
                             Container {
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 verticalAlignment: VerticalAlignment.Fill
-                                background: Color.create("#191329")
+                                background: Color.create("#1C1633")
                                 ImageView {
                                     imageSource: ListItemData.cover ? ListItemData.cover : "asset:///images/onyx/o_nocover.png"
                                     horizontalAlignment: HorizontalAlignment.Fill

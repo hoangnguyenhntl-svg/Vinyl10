@@ -23,7 +23,13 @@ Page {
     ]
 
     Container {
-        background: Color.create("#0D0A19")
+        background: pageBg.imagePaint
+        attachedObjects: [
+            ImagePaintDefinition {
+                id: pageBg
+                imageSource: "asset:///images/onyx/bg.png"
+            }
+        ]
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
 
@@ -107,43 +113,48 @@ Page {
                 orientation: LayoutOrientation.LeftToRight
             }
             OxButton {
-                preferredHeight: 56
-                iconSize: 32
-                icon: "asset:///images/onyx/os_shuffle.png"
+                preferredHeight: 76
+                flat: true
+                iconSize: 40
+                icon: "asset:///images/onyx/o_shuffle.png"
                 iconColor: player.shuffle ? "#00DDF5" : "#F5F2FF"
                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                 onClicked: player.toggleShuffle()
             }
             OxButton {
                 leftMargin: 6
-                preferredHeight: 56
-                iconSize: 32
-                icon: "asset:///images/onyx/os_prev.png"
+                preferredHeight: 76
+                flat: true
+                iconSize: 40
+                icon: "asset:///images/onyx/o_prev.png"
                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                 onClicked: player.previous()
             }
             OxButton {
                 leftMargin: 6
-                preferredHeight: 56
-                iconSize: 32
-                selected: true
-                icon: player.playing ? "asset:///images/onyx/os_pause.png" : "asset:///images/onyx/os_play.png"
+                preferredHeight: 76
+                round: true
+                iconSize: 36
+                iconColor: "#FFFFFF"
+                icon: player.playing ? "asset:///images/onyx/o_pause.png" : "asset:///images/onyx/o_play.png"
                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                 onClicked: player.toggle()
             }
             OxButton {
                 leftMargin: 6
-                preferredHeight: 56
-                iconSize: 32
-                icon: "asset:///images/onyx/os_next.png"
+                preferredHeight: 76
+                flat: true
+                iconSize: 40
+                icon: "asset:///images/onyx/o_next.png"
                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                 onClicked: player.next()
             }
             OxButton {
                 leftMargin: 6
-                preferredHeight: 56
-                iconSize: 32
-                icon: player.repeatMode == 2 ? "asset:///images/onyx/os_repeat1.png" : "asset:///images/onyx/os_repeat.png"
+                preferredHeight: 76
+                flat: true
+                iconSize: 40
+                icon: player.repeatMode == 2 ? "asset:///images/onyx/o_repeat1.png" : "asset:///images/onyx/o_repeat.png"
                 iconColor: player.repeatMode != 0 ? "#00DDF5" : "#F5F2FF"
                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                 onClicked: player.cycleRepeat()

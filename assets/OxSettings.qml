@@ -11,7 +11,13 @@ Page {
     actionBarVisibility: ChromeVisibility.Hidden
 
     Container {
-        background: Color.create("#0D0A19")
+        background: pageBg.imagePaint
+        attachedObjects: [
+            ImagePaintDefinition {
+                id: pageBg
+                imageSource: "asset:///images/onyx/bg.png"
+            }
+        ]
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
 
@@ -127,20 +133,24 @@ Page {
                     visible: pg.showKeys
                     topMargin: 12
                     horizontalAlignment: HorizontalAlignment.Fill
-                    background: Color.create("#5E3592")
+                    background: Color.create("#2E2650")
                     leftPadding: 2
                     rightPadding: 2
                     topPadding: 2
                     bottomPadding: 2
                     Container {
                         horizontalAlignment: HorizontalAlignment.Fill
-                        background: Color.create("#191329")
+                        background: Color.create("#1C1633")
                         leftPadding: 14
                         rightPadding: 14
                         topPadding: 10
                         bottomPadding: 10
-                        ImageView {
-                            imageSource: "asset:///images/onyx/h_keys.png"
+                        Label {
+                            text: "Phím tắt"
+                            textStyle.color: Color.create("#C084FC")
+                            textStyle.fontSize: FontSize.PointValue
+                            textStyle.fontSizeValue: 6.5
+                            textStyle.fontWeight: FontWeight.Bold
                         }
                         Label {
                             multiline: true
@@ -155,8 +165,12 @@ Page {
                 // about
                 Container {
                     topMargin: 16
-                    ImageView {
-                        imageSource: "asset:///images/onyx/h_about.png"
+                    Label {
+                        text: "Giới thiệu"
+                        textStyle.color: Color.create("#C084FC")
+                        textStyle.fontSize: FontSize.PointValue
+                        textStyle.fontSizeValue: 6.5
+                        textStyle.fontWeight: FontWeight.Bold
                     }
                     Label {
                         multiline: true
