@@ -2,6 +2,7 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QDateTime>
 #include <QDir>
 #include <QCryptographicHash>
 #include <QVector>
