@@ -1,3 +1,6 @@
 #RimCascadesAssetMetaData version=1.0
 source: "mini_bg.png"
-nineSliceMargins: 44,44,44,44
+nineSliceMarginLeft: 44
+nineSliceMarginTop: 44
+nineSliceMarginRight: 44
+nineSliceMarginBottom: 44

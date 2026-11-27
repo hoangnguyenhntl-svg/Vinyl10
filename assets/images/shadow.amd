@@ -1,3 +1,6 @@
 #RimCascadesAssetMetaData version=1.0
 source: "shadow.png"
-nineSliceMargins: 40,40,40,40
+nineSliceMarginLeft: 40
+nineSliceMarginTop: 40
+nineSliceMarginRight: 40
+nineSliceMarginBottom: 40

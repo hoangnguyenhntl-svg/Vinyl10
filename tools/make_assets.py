@@ -16,7 +16,8 @@ def amd(name, png, l, t, r, b):
     with open(os.path.join(ROOT, name), "w", newline="\n") as f:
         f.write("#RimCascadesAssetMetaData version=1.0\n")
         f.write(f'source: "{png}"\n')
-        f.write(f"nineSliceMargins: {l},{r},{t},{b}\n")
+        # BB10 wants four separate keys; a single "nineSliceMargins: l,r,t,b" line is rejected on device
+        f.write(f"nineSliceMarginLeft: {l}\nnineSliceMarginTop: {t}\nnineSliceMarginRight: {r}\nnineSliceMarginBottom: {b}\n")
 
 
 def rrect(w, h, r, fill, outline=None, corners=(1, 1, 1, 1), owidth=2):

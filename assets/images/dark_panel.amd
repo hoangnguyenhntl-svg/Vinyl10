@@ -1,3 +1,6 @@
 #RimCascadesAssetMetaData version=1.0
 source: "dark_panel.png"
-nineSliceMargins: 26,26,26,26
+nineSliceMarginLeft: 26
+nineSliceMarginTop: 26
+nineSliceMarginRight: 26
+nineSliceMarginBottom: 26

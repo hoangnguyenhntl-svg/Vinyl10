@@ -1,3 +1,6 @@
 #RimCascadesAssetMetaData version=1.0
 source: "pill_sel.png"
-nineSliceMargins: 36,36,35,35
+nineSliceMarginLeft: 36
+nineSliceMarginTop: 35
+nineSliceMarginRight: 36
+nineSliceMarginBottom: 35

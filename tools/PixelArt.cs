@@ -192,7 +192,7 @@ public static class PA
     public static void Amd(string dir, string name, string png, int l, int t, int r, int b)
     {
         File.WriteAllText(Path.Combine(dir, name),
-            "#RimCascadesAssetMetaData version=1.0\nsource: \"" + png + "\"\nnineSliceMargins: " + l + "," + r + "," + t + "," + b + "\n");
+            "#RimCascadesAssetMetaData version=1.0\nsource: \"" + png + "\"\nnineSliceMarginLeft: " + l + "\nnineSliceMarginTop: " + t + "\nnineSliceMarginRight: " + r + "\nnineSliceMarginBottom: " + b + "\n");
     }
 
     static Dictionary<char, Color> Pal(params object[] kv)

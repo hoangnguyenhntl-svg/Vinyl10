@@ -1,3 +1,6 @@
 #RimCascadesAssetMetaData version=1.0
 source: "panel_mid.png"
-nineSliceMargins: 16,16,4,4
+nineSliceMarginLeft: 16
+nineSliceMarginTop: 4
+nineSliceMarginRight: 16
+nineSliceMarginBottom: 4
