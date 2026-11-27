@@ -180,7 +180,7 @@ void Player::load(int index, bool autoplay)
     emit durationChanged();
     emit favoritesChanged();
     if (autoplay) {
-        if (!m_np->isAcquired()) m_np->acquire();
+        if (!m_np->isAcquired()) { qDebug() << "[NowPlaying] acquire()"; m_np->acquire(); }
         MediaError::Type e = m_player->play();
         if (e != MediaError::None)
             emit errorMessage(QString::fromUtf8("Không phát được: %1").arg(t.value("title").toString()));
@@ -197,7 +197,10 @@ void Player::updateNowPlaying()
     md[MetaData::Artist] = t.value("artist");
     md[MetaData::Album] = t.value("album");
     m_np->setMetaData(md);
-    m_np->setIconUrl(nowPlayingIcon(t));
+    qDebug() << "[NowPlaying] update title=" << t.value("title").toString() << "acquired=" << m_np->isAcquired();
+    const QUrl icon = nowPlayingIcon(t);
+    m_np->setIconUrl(icon);
+    qDebug() << "[NowPlaying] icon" << icon.toString() << "exists=" << QFile::exists(icon.toLocalFile());
     m_np->setOverlayStyle(OverlayStyle::Fancy);
     m_np->setDuration(m_duration);
     m_np->setPosition(m_position);
@@ -220,7 +223,7 @@ void Player::toggle()
     if (!hasCurrent()) return;
     if (m_playing) m_player->pause();
     else {
-        if (!m_np->isAcquired()) m_np->acquire();
+        if (!m_np->isAcquired()) { qDebug() << "[NowPlaying] acquire()"; m_np->acquire(); }
         m_player->play();
     }
 }
@@ -285,6 +288,7 @@ void Player::onState(MediaState::Type state)
 {
     bool p = state == MediaState::Started;
     m_np->setMediaState(state);
+    qDebug() << "[NowPlaying] media state" << int(state) << "acquired=" << m_np->isAcquired();
     m_posClock.restart();
     if (p != m_playing) {
         m_playing = p;

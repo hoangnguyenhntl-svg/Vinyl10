@@ -19,7 +19,7 @@
     </entryPoint>
 
     <name>Vinyl</name>
-    <versionNumber>1.4.0</versionNumber>
+    <versionNumber>1.4.1</versionNumber>
     <buildId>1</buildId>
     <description>Trình phát nhạc cho BB10</description>
     <author>VAM</author>
