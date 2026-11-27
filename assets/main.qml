@@ -1,514 +1,330 @@
 import bb.cascades 1.2
 
+// ONYX Music - navigation root + Home screen.
 NavigationPane {
     id: nav
-    peekEnabled: true
+    peekEnabled: false
     backButtonsVisible: false
 
-    function openAlbum(key) {
-        var p = listPageDef.createObject();
-        p.navPane = nav;
-        p.loadAlbum(key);
+    // ---------- navigation helpers (pages get .nav = this pane) ----------
+    function pushPage(def) {
+        var p = def.createObject();
+        p.nav = nav;
         nav.push(p);
+        return p;
     }
-    function openArtist(name) {
-        var p = listPageDef.createObject();
-        p.navPane = nav;
-        p.loadArtist(name);
-        nav.push(p);
+    function goTab(name) {
+        if (name == "home") {
+            if (nav.top != home) nav.navigateTo(home);
+            return;
+        }
+        if (nav.top && nav.top.tabName == name) return;
+        if (name == "player" && !player.hasCurrent) return;
+        if (nav.top != home) nav.navigateTo(home);
+        if (name == "library") pushPage(libraryDef);
+        else if (name == "player") pushPage(nowDef);
+        else if (name == "visual") pushPage(visualDef);
+        else if (name == "settings") pushPage(settingsDef);
     }
     function openNowPlaying() {
         if (!player.hasCurrent) return;
-        var p = nowDef.createObject();
-        p.navPane = nav;
-        nav.push(p);
+        if (nav.top && nav.top.tabName == "player") return;
+        pushPage(nowDef);
+    }
+    function openSearch() {
+        if (nav.top && nav.top.tabName == "search") return;
+        pushPage(searchDef);
+    }
+    function openTracks(mode, arg, title) {
+        var p = pushPage(tracksDef);
+        p.load(mode, arg, title);
+    }
+    function openGroups(mode) {
+        var p = pushPage(groupsDef);
+        p.load(mode);
+    }
+    function openAlbums() {
+        pushPage(albumsDef);
+    }
+    function openQueue() {
+        if (nav.top && nav.top.tabName == "queue") return;
+        pushPage(queueDef);
     }
 
     onPopTransitionEnded: page.destroy()
+    onNavigateToTransitionEnded: {
+        for (var i = 0; i < pages.length; ++i) pages[i].destroy();
+    }
 
-    attachedObjects: [
-        ComponentDefinition {
-            id: listPageDef
-            source: "ListPage.qml"
+    // global keyboard shortcuts (spec): Space play/pause, S shuffle, R repeat, V visualizer
+    shortcuts: [
+        Shortcut {
+            key: "Space"
+            onTriggered: player.toggle()
         },
-        ComponentDefinition {
-            id: nowDef
-            source: "NowPlaying.qml"
+        Shortcut {
+            key: "S"
+            onTriggered: player.toggleShuffle()
+        },
+        Shortcut {
+            key: "R"
+            onTriggered: player.cycleRepeat()
+        },
+        Shortcut {
+            key: "V"
+            onTriggered: nav.goTab("visual")
         }
     ]
 
+    attachedObjects: [
+        ComponentDefinition {
+            id: libraryDef
+            source: "OxLibrary.qml"
+        },
+        ComponentDefinition {
+            id: tracksDef
+            source: "OxTracks.qml"
+        },
+        ComponentDefinition {
+            id: albumsDef
+            source: "OxAlbums.qml"
+        },
+        ComponentDefinition {
+            id: groupsDef
+            source: "OxGroups.qml"
+        },
+        ComponentDefinition {
+            id: searchDef
+            source: "OxSearch.qml"
+        },
+        ComponentDefinition {
+            id: nowDef
+            source: "OxNow.qml"
+        },
+        ComponentDefinition {
+            id: visualDef
+            source: "OxVisual.qml"
+        },
+        ComponentDefinition {
+            id: queueDef
+            source: "OxQueue.qml"
+        },
+        ComponentDefinition {
+            id: settingsDef
+            source: "OxSettings.qml"
+        }
+    ]
+
+    // ======================= HOME =======================
     Page {
         id: home
-        property int tab: 0
-        property int favCount: 0
+        property string tabName: "home"
+        property int recentCount: 0
         actionBarVisibility: ChromeVisibility.Hidden
 
-        function reload() {
-            albumModel.clear();
-            albumModel.append(library.albums());
-            artistModel.clear();
-            artistModel.append(library.artists());
-            reloadSongs();
-            reloadFavs();
+        function reloadRecent() {
+            recentModel.clear();
+            recentModel.append(library.tracksByPaths(player.recent));
+            home.recentCount = recentModel.size();
         }
-        function reloadSongs() {
-            songModel.clear();
-            songModel.append(library.tracks(searchField.text));
-        }
-        function reloadFavs() {
-            favModel.clear();
-            favModel.append(library.tracksByPaths(player.favorites));
-            home.favCount = favModel.size();
-        }
-        function listOf(model) {
-            var out = [];
-            for (var i = 0; i < model.size(); ++i) out.push(model.value(i));
-            return out;
-        }
-
         onCreationCompleted: {
-            library.libraryChanged.connect(home.reload);
-            player.favoritesChanged.connect(home.reloadFavs);
-            home.reload();
+            library.libraryChanged.connect(home.reloadRecent);
+            player.recentChanged.connect(home.reloadRecent);
+            home.reloadRecent();
         }
-
-        shortcuts: [
-            Shortcut {
-                key: "P"
-                onTriggered: player.toggle()
-            },
-            Shortcut {
-                key: "N"
-                onTriggered: player.next()
-            },
-            Shortcut {
-                key: "B"
-                onTriggered: player.previous()
-            }
-        ]
 
         Container {
+            background: Color.create("#0D0A19")
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
-            background: gridPaint.imagePaint
-            attachedObjects: [
-                ImagePaintDefinition {
-                    id: gridPaint
-                    imageSource: "asset:///images/px/grid.png"
-                    repeatPattern: RepeatPattern.XY
-                }
-            ]
 
-            // ---- NGÀY / ♥ VINYL ♥ / GIỜ ----
-            PxHeader {
+            OxHeader {
+                titleImage: "asset:///images/onyx/h_home.png"
+                showBack: false
+                onSearch: nav.openSearch()
             }
 
-            // ---- library counters + search / refresh ----
+            // waveform banner: live spectrum while playing, ONYX logo otherwise
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
-                topPadding: 6
-                leftPadding: 20
-                rightPadding: 14
-                layout: StackLayout {
-                    orientation: LayoutOrientation.LeftToRight
-                }
-                ImageView {
-                    imageSource: "asset:///images/px/s_album.png"
-                    verticalAlignment: VerticalAlignment.Center
-                }
-                PxNumber {
-                    prefix: "n"
-                    text: "" + library.albumCount
-                    leftMargin: 8
-                    verticalAlignment: VerticalAlignment.Center
-                }
-                ImageView {
-                    imageSource: "asset:///images/px/s_artist.png"
-                    leftMargin: 22
-                    verticalAlignment: VerticalAlignment.Center
-                }
-                PxNumber {
-                    prefix: "n"
-                    text: "" + library.artistCount
-                    leftMargin: 8
-                    verticalAlignment: VerticalAlignment.Center
-                }
-                ImageView {
-                    imageSource: "asset:///images/px/s_song.png"
-                    leftMargin: 22
-                    verticalAlignment: VerticalAlignment.Center
-                }
-                PxNumber {
-                    prefix: "n"
-                    text: "" + library.trackCount
-                    leftMargin: 8
-                    verticalAlignment: VerticalAlignment.Center
-                }
+                leftPadding: 16
+                rightPadding: 16
+                topPadding: 10
                 Container {
-                    layoutProperties: StackLayoutProperties {
-                        spaceQuota: 1
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    background: Color.create("#A855F7")
+                    leftPadding: 3
+                    rightPadding: 3
+                    topPadding: 3
+                    bottomPadding: 3
+                    Container {
+                        horizontalAlignment: HorizontalAlignment.Fill
+                        background: Color.create("#191329")
+                        preferredHeight: 92
+                        leftPadding: 8
+                        rightPadding: 8
+                        topPadding: 6
+                        layout: DockLayout {}
+                        ImageView {
+                            imageSource: "asset:///images/onyx/logo_banner.png"
+                            horizontalAlignment: HorizontalAlignment.Center
+                            verticalAlignment: VerticalAlignment.Center
+                            opacity: player.playing && player.spectrumReady ? 0.18 : 1.0
+                        }
+                        OxSpectrum {
+                            verticalAlignment: VerticalAlignment.Bottom
+                            maxH: 80
+                            active: nav.top == home
+                        }
                     }
                 }
-                ActivityIndicator {
-                    running: library.scanning
-                    visible: library.scanning
-                    preferredWidth: 48
-                    preferredHeight: 48
-                    verticalAlignment: VerticalAlignment.Center
+            }
+
+            // empty library
+            Container {
+                visible: library.trackCount == 0
+                horizontalAlignment: HorizontalAlignment.Fill
+                leftPadding: 16
+                rightPadding: 16
+                topPadding: 16
+                Label {
+                    text: library.scanning ? "Đang quét nhạc…" : "Chưa có nhạc. Chép MP3 / FLAC / M4A vào thư mục Music trên máy hoặc thẻ nhớ rồi bấm Quét nhạc."
+                    multiline: true
+                    textStyle.color: Color.create("#A79CC0")
+                    textStyle.fontSize: FontSize.PointValue
+                    textStyle.fontSizeValue: 6
                 }
-                IconButton {
-                    icon: "asset:///images/px/g_search.png"
-                    bgImage: "asset:///images/px/btn.amd"
-                    size: 62
-                    iconSize: 44
-                    leftMargin: 8
-                    verticalAlignment: VerticalAlignment.Center
-                    onClicked: {
-                        home.tab = 2;
-                        searchField.requestFocus();
-                    }
-                }
-                IconButton {
-                    icon: "asset:///images/px/g_refresh.png"
-                    bgImage: "asset:///images/px/btn.amd"
-                    size: 62
-                    iconSize: 44
-                    leftMargin: 8
-                    verticalAlignment: VerticalAlignment.Center
+                OxButton {
+                    topMargin: 10
+                    icon: "asset:///images/onyx/os_refresh.png"
+                    text: library.scanning ? "Đang quét…" : "Quét nhạc"
+                    active: !library.scanning
                     onClicked: library.rescan()
                 }
             }
 
-            // ---- content panel ----
+            // four shortcuts
+            Container {
+                visible: library.trackCount > 0
+                horizontalAlignment: HorizontalAlignment.Fill
+                leftPadding: 16
+                rightPadding: 16
+                topPadding: 10
+                Container {
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    layout: StackLayout {
+                        orientation: LayoutOrientation.LeftToRight
+                    }
+                    OxButton {
+                        center: false
+                        icon: "asset:///images/onyx/os_song.png"
+                        iconSize: 28
+                        text: "Bài hát"
+                        note: "" + library.trackCount
+                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                        onClicked: nav.openTracks("all", "", "")
+                    }
+                    OxButton {
+                        leftMargin: 8
+                        center: false
+                        icon: "asset:///images/onyx/os_album.png"
+                        iconSize: 28
+                        text: "Album"
+                        note: "" + library.albumCount
+                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                        onClicked: nav.openAlbums()
+                    }
+                }
+                Container {
+                    topMargin: 8
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    layout: StackLayout {
+                        orientation: LayoutOrientation.LeftToRight
+                    }
+                    OxButton {
+                        center: false
+                        icon: "asset:///images/onyx/os_artist.png"
+                        iconSize: 28
+                        text: "Nghệ sĩ"
+                        note: "" + library.artistCount
+                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                        onClicked: nav.openGroups("artist")
+                    }
+                    OxButton {
+                        leftMargin: 8
+                        center: false
+                        icon: "asset:///images/onyx/os_heart.png"
+                        iconSize: 28
+                        text: "Yêu thích"
+                        note: "" + player.favorites.length
+                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                        onClicked: nav.openTracks("favs", "", "")
+                    }
+                }
+            }
+
+            // recently played
+            Container {
+                visible: library.trackCount > 0
+                horizontalAlignment: HorizontalAlignment.Fill
+                leftPadding: 16
+                topPadding: 12
+                bottomPadding: 8
+                ImageView {
+                    imageSource: "asset:///images/onyx/h_recent.png"
+                }
+            }
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
-                topPadding: 8
-                leftPadding: 14
-                rightPadding: 14
+                verticalAlignment: VerticalAlignment.Fill
                 layoutProperties: StackLayoutProperties {
                     spaceQuota: 1
                 }
                 layout: DockLayout {}
-
-                ImageView {
-                    imageSource: "asset:///images/px/panel.amd"
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    verticalAlignment: VerticalAlignment.Fill
+                Label {
+                    visible: library.trackCount > 0 && home.recentCount == 0
+                    text: "Chưa nghe bài nào"
+                    horizontalAlignment: HorizontalAlignment.Center
+                    verticalAlignment: VerticalAlignment.Top
+                    textStyle.color: Color.create("#A79CC0")
+                    textStyle.fontSize: FontSize.PointValue
+                    textStyle.fontSizeValue: 5.5
                 }
-
-                Container {
+                ListView {
+                    id: recentList
+                    property string currentPath: player.current.path ? player.current.path : ""
                     horizontalAlignment: HorizontalAlignment.Fill
                     verticalAlignment: VerticalAlignment.Fill
-                    topPadding: 10
-                    bottomPadding: 10
-                    leftPadding: 4
-                    rightPadding: 4
-                    layout: DockLayout {}
-
-                    // empty state
-                    Container {
-                        visible: library.trackCount == 0
-                        horizontalAlignment: HorizontalAlignment.Center
-                        verticalAlignment: VerticalAlignment.Center
-                        leftPadding: 40
-                        rightPadding: 40
-                        ImageView {
-                            imageSource: "asset:///images/px/vinyl.png"
-                            preferredWidth: 168
-                            preferredHeight: 168
-                            horizontalAlignment: HorizontalAlignment.Center
-                        }
-                        ImageView {
-                            imageSource: library.scanning ? "asset:///images/px/lbl_scan.png" : "asset:///images/px/lbl_empty.png"
-                            topMargin: 14
-                            horizontalAlignment: HorizontalAlignment.Center
-                        }
-                        Label {
-                            visible: !library.scanning
-                            text: "Chép nhạc (MP3, FLAC, M4A) vào thư mục Music trên máy hoặc thẻ nhớ, rồi bấm nút làm mới."
-                            multiline: true
-                            horizontalAlignment: HorizontalAlignment.Center
-                            textStyle.textAlign: TextAlign.Center
-                            textStyle.color: Color.create("#7A6C93")
-                            textStyle.fontSize: FontSize.PointValue
-                            textStyle.fontSizeValue: 5.5
-                        }
+                    scrollIndicatorMode: ScrollIndicatorMode.None
+                    dataModel: ArrayDataModel {
+                        id: recentModel
                     }
-
-                    // ALBUM grid
-                    Container {
-                        visible: home.tab == 0 && library.trackCount > 0
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        verticalAlignment: VerticalAlignment.Fill
-                        leftPadding: 14
-                        rightPadding: 14
-                        ListView {
-                            id: albumList
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            verticalAlignment: VerticalAlignment.Fill
-                            scrollIndicatorMode: ScrollIndicatorMode.None
-                            dataModel: ArrayDataModel {
-                                id: albumModel
-                            }
-                            layout: GridListLayout {
-                                columnCount: 3
-                                cellAspectRatio: 0.74
-                                horizontalCellSpacing: 16
-                                verticalCellSpacing: 12
-                            }
-                            function itemType(data, indexPath) {
-                                return "item";
-                            }
-                            listItemComponents: [
-                                ListItemComponent {
-                                    type: "item"
-                                    Container {
-                                        id: cell
-                                        horizontalAlignment: HorizontalAlignment.Fill
-                                        verticalAlignment: VerticalAlignment.Fill
-                                        opacity: cell.ListItem.active ? 0.6 : 1.0
-                                        Container {
-                                            horizontalAlignment: HorizontalAlignment.Fill
-                                            background: Color.create("#5E4E74")
-                                            leftPadding: 4
-                                            rightPadding: 4
-                                            topPadding: 4
-                                            bottomPadding: 4
-                                            ImageView {
-                                                imageSource: ListItemData.cover ? ListItemData.cover : "asset:///images/px/nocover.png"
-                                                horizontalAlignment: HorizontalAlignment.Fill
-                                                preferredHeight: 190
-                                                scalingMethod: ScalingMethod.AspectFill
-                                            }
-                                        }
-                                        Label {
-                                            text: ListItemData.title
-                                            topMargin: 6
-                                            bottomMargin: 0
-                                            textStyle.color: Color.create("#3B2E52")
-                                            textStyle.fontSize: FontSize.PointValue
-                                            textStyle.fontSizeValue: 5.8
-                                            textStyle.fontWeight: FontWeight.Bold
-                                        }
-                                        Label {
-                                            text: ListItemData.artist
-                                            topMargin: 0
-                                            textStyle.color: Color.create("#7A6C93")
-                                            textStyle.fontSize: FontSize.PointValue
-                                            textStyle.fontSizeValue: 5
-                                        }
-                                    }
-                                }
-                            ]
-                            onTriggered: {
-                                var a = dataModel.data(indexPath);
-                                nav.openAlbum(a.key);
+                    listItemComponents: [
+                        ListItemComponent {
+                            OxRow {
+                                id: rr
+                                title: ListItemData.title
+                                subtitle: ListItemData.artist
+                                thumb: ListItemData.thumb ? ListItemData.thumb : ""
+                                current: ListItemData.path == rr.ListItem.view.currentPath
+                                pressed: rr.ListItem.active
                             }
                         }
-                    }
-
-                    // ARTISTS
-                    ListView {
-                        visible: home.tab == 1 && library.trackCount > 0
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        verticalAlignment: VerticalAlignment.Fill
-                        scrollIndicatorMode: ScrollIndicatorMode.None
-                        dataModel: ArrayDataModel {
-                            id: artistModel
-                        }
-                        function itemType(data, indexPath) {
-                            return "item";
-                        }
-                        listItemComponents: [
-                            ListItemComponent {
-                                type: "item"
-                                TrackRow {
-                                    id: ar
-                                    title: ListItemData.name
-                                    subtitle: ListItemData.meta
-                                    thumb: ListItemData.thumb ? ListItemData.thumb : ""
-                                    pressed: ar.ListItem.active
-                                }
-                            }
-                        ]
-                        onTriggered: {
-                            var a = dataModel.data(indexPath);
-                            nav.openArtist(a.name);
-                        }
-                    }
-
-                    // SONGS (+ search)
-                    Container {
-                        visible: home.tab == 2 && library.trackCount > 0
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        verticalAlignment: VerticalAlignment.Fill
-                        Container {
-                            leftPadding: 16
-                            rightPadding: 16
-                            bottomPadding: 6
-                            TextField {
-                                id: searchField
-                                hintText: "Tìm bài hát, nghệ sĩ, album"
-                                clearButtonVisible: true
-                                onTextChanging: home.reloadSongs()
-                            }
-                        }
-                        ListView {
-                            id: songList
-                            property string currentPath: player.current.path ? player.current.path : ""
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            scrollIndicatorMode: ScrollIndicatorMode.None
-                            dataModel: ArrayDataModel {
-                                id: songModel
-                            }
-                            function itemType(data, indexPath) {
-                                return "item";
-                            }
-                            listItemComponents: [
-                                ListItemComponent {
-                                    type: "item"
-                                    TrackRow {
-                                        id: sr
-                                        title: ListItemData.title
-                                        subtitle: ListItemData.artist
-                                        rightText: ListItemData.durationText
-                                        thumb: ListItemData.thumb ? ListItemData.thumb : ""
-                                        current: ListItemData.path == sr.ListItem.view.currentPath
-                                        pressed: sr.ListItem.active
-                                    }
-                                }
-                            ]
-                            onTriggered: {
-                                player.playTracks(home.listOf(songModel), indexPath[0]);
-                            }
-                        }
-                    }
-
-                    // FAVORITES
-                    Container {
-                        visible: home.tab == 3 && library.trackCount > 0
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        verticalAlignment: VerticalAlignment.Fill
-                        layout: DockLayout {}
-                        Label {
-                            visible: home.favCount == 0
-                            text: "Bấm ♥ THÍCH ở màn hình đang phát để thêm bài yêu thích"
-                            multiline: true
-                            horizontalAlignment: HorizontalAlignment.Center
-                            verticalAlignment: VerticalAlignment.Center
-                            textStyle.textAlign: TextAlign.Center
-                            textStyle.color: Color.create("#7A6C93")
-                            textStyle.fontSize: FontSize.PointValue
-                            textStyle.fontSizeValue: 5.5
-                        }
-                        ListView {
-                            id: favList
-                            property string currentPath: player.current.path ? player.current.path : ""
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            verticalAlignment: VerticalAlignment.Fill
-                            scrollIndicatorMode: ScrollIndicatorMode.None
-                            dataModel: ArrayDataModel {
-                                id: favModel
-                            }
-                            function itemType(data, indexPath) {
-                                return "item";
-                            }
-                            listItemComponents: [
-                                ListItemComponent {
-                                    type: "item"
-                                    TrackRow {
-                                        id: fr
-                                        title: ListItemData.title
-                                        subtitle: ListItemData.artist
-                                        rightText: ListItemData.durationText
-                                        thumb: ListItemData.thumb ? ListItemData.thumb : ""
-                                        current: ListItemData.path == fr.ListItem.view.currentPath
-                                        pressed: fr.ListItem.active
-                                    }
-                                }
-                            ]
-                            onTriggered: {
-                                player.playTracks(home.listOf(favModel), indexPath[0]);
-                            }
-                        }
+                    ]
+                    onTriggered: {
+                        var list = [];
+                        for (var i = 0; i < recentModel.size(); ++i) list.push(recentModel.value(i));
+                        player.playTracks(list, indexPath[0]);
                     }
                 }
             }
 
-            // ---- now playing pill ----
-            MiniPlayer {
+            OxMini {
                 onOpenNow: nav.openNowPlaying()
             }
-
-            // ---- bottom tile strip ----
-            Container {
-                horizontalAlignment: HorizontalAlignment.Fill
-                topMargin: 0
-                Container {
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    preferredHeight: 3
-                    background: Color.create("#5E4E74")
-                }
-                Container {
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    background: Color.create("#CDB9E0")
-                    topPadding: 10
-                    bottomPadding: 10
-                    leftPadding: 10
-                    rightPadding: 10
-                    layout: StackLayout {
-                        orientation: LayoutOrientation.LeftToRight
-                    }
-                    PxTile {
-                        icon: "asset:///images/px/g_album.png"
-                        label: "asset:///images/px/t_album.png"
-                        selected: home.tab == 0
-                        onClicked: home.tab = 0
-                        layoutProperties: StackLayoutProperties {
-                            spaceQuota: 1
-                        }
-                    }
-                    PxTile {
-                        icon: "asset:///images/px/g_artist.png"
-                        label: "asset:///images/px/t_artist.png"
-                        selected: home.tab == 1
-                        onClicked: home.tab = 1
-                        leftMargin: 6
-                        layoutProperties: StackLayoutProperties {
-                            spaceQuota: 1
-                        }
-                    }
-                    PxTile {
-                        icon: "asset:///images/px/g_song.png"
-                        label: "asset:///images/px/t_song.png"
-                        selected: home.tab == 2
-                        onClicked: home.tab = 2
-                        leftMargin: 6
-                        layoutProperties: StackLayoutProperties {
-                            spaceQuota: 1
-                        }
-                    }
-                    PxTile {
-                        icon: "asset:///images/px/g_heart_on.png"
-                        label: "asset:///images/px/t_fav.png"
-                        selected: home.tab == 3
-                        onClicked: home.tab = 3
-                        leftMargin: 6
-                        layoutProperties: StackLayoutProperties {
-                            spaceQuota: 1
-                        }
-                    }
-                    PxTile {
-                        icon: "asset:///images/px/g_now.png"
-                        label: "asset:///images/px/t_now.png"
-                        opacity: player.hasCurrent ? 1.0 : 0.45
-                        onClicked: nav.openNowPlaying()
-                        leftMargin: 6
-                        layoutProperties: StackLayoutProperties {
-                            spaceQuota: 1
-                        }
-                    }
-                }
+            OxNav {
+                current: "home"
+                onTab: nav.goTab(name)
             }
         }
     }

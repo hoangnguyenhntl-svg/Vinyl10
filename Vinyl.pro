@@ -30,17 +30,22 @@ SOURCES += \
 OTHER_FILES += \
     bar-descriptor.xml \
     assets/main.qml \
-    assets/ListPage.qml \
-    assets/NowPlaying.qml \
-    assets/MiniPlayer.qml \
-    assets/IconButton.qml \
-    assets/TabPill.qml \
-    assets/PxHeader.qml \
-    assets/PxNumber.qml \
-    assets/PxHearts.qml \
-    assets/PxTile.qml \
-    assets/PxVisualizer.qml \
-    assets/VisBar.qml \
-    assets/TrackRow.qml
+    assets/OxAlbums.qml \
+    assets/OxBar.qml \
+    assets/OxButton.qml \
+    assets/OxGroups.qml \
+    assets/OxHeader.qml \
+    assets/OxLibrary.qml \
+    assets/OxMini.qml \
+    assets/OxNav.qml \
+    assets/OxNow.qml \
+    assets/OxQueue.qml \
+    assets/OxRow.qml \
+    assets/OxSearch.qml \
+    assets/OxSeek.qml \
+    assets/OxSettings.qml \
+    assets/OxSpectrum.qml \
+    assets/OxTracks.qml \
+    assets/OxVisual.qml
 
 TRANSLATIONS = $$quote($${TARGET}.ts)

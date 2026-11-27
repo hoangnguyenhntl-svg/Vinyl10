@@ -1,0 +1,31 @@
+# Changelog
+
+## 1.5.0 – ONYX Music, milestone A (untested on device)
+- New ONYX pixel UI (dark neon palette from the ONYX build spec): Home, Library, All songs,
+  Albums (2-column grid), Artists, Folders, Favourites, Search, Now Playing, Visualizer,
+  Queue, Settings; bottom navigation + mini-player on every screen.
+- App renamed "ONYX Music" (package id unchanged, installs over Vinyl).
+- Folders view (device / SD card), accent-insensitive Vietnamese search (NFD fold, đ → d),
+  recently played list, remove from queue / clear queue (keeps current track), long-press
+  menu on tracks (play next, add to queue, favourite), power-saver setting.
+- Visualizer: Spectrum Bars and Mirror Bars, full screen on tap. Real spectrum only:
+  formats that cannot be analysed (M4A/AAC) show "Phổ âm không khả dụng"; nothing is faked.
+- Keyboard: Space play/pause, S shuffle, R repeat, V visualizer; N/B next/previous in the
+  player screens.
+- Disabled (visible) placeholders for Playlist, LRC, EQ and sleep timer (milestones B/C).
+
+## 1.4.2
+- Fix 9-slice `.amd` format (`nineSliceMarginLeft/Top/Right/Bottom`); device log showed every
+  `.amd` was rejected before.
+
+## 1.4.1
+- Log file `/accounts/1000/shared/misc/vinyl_log.txt`; NowPlaying diagnostics.
+
+## 1.4.0
+- BlackBerry Hub item "Đang phát: <title>" (UDS). NowPlaying metadata resent on `acquired()`.
+
+## 1.3.0
+- Real audio spectrum for MP3 (minimp3) and FLAC (dr_flac), 24 bands at 20 fps, cached.
+
+## 1.2.0 / 1.1.0
+- Pastel "virtual pet" pixel theme (replaced by ONYX in 1.5.0).

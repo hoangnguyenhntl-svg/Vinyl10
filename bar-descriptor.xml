@@ -15,13 +15,13 @@
     </configuration>
 
     <entryPoint id="Vinyl">
-        <name>Vinyl</name>
+        <name>ONYX Music</name>
     </entryPoint>
 
-    <name>Vinyl</name>
-    <versionNumber>1.4.2</versionNumber>
+    <name>ONYX Music</name>
+    <versionNumber>1.5.0</versionNumber>
     <buildId>1</buildId>
-    <description>Trình phát nhạc cho BB10</description>
+    <description>ONYX Music - trình phát nhạc offline pixel cho BB10</description>
     <author>VAM</author>
 
     <icon>
@@ -51,7 +51,7 @@
     <!-- Tap on the Hub item opens Vinyl. Same setup as Zalo10: app-specific mime + pim: uris,
          OPEN and VIEW. Must match HubNowPlaying.cpp. -->
     <invoke-target id="com.vinyl.player10.invoke">
-        <invoke-target-name>Vinyl</invoke-target-name>
+        <invoke-target-name>ONYX Music</invoke-target-name>
         <icon><image>icon.png</image></icon>
         <type>application</type>
         <entry-point-id>Vinyl</entry-point-id>
@@ -64,6 +64,6 @@
     </invoke-target>
 
     <env var="LD_LIBRARY_PATH" value="app/native/lib:/usr/lib/qt4/lib"/>
-    <env var="CASCADES_THEME" value="bright"/>
+    <env var="CASCADES_THEME" value="dark"/>
 
 </qnx>

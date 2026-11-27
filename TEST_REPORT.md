@@ -1,0 +1,21 @@
+# Test report
+
+Device: BlackBerry Classic Q20, BB10 10.3.x, rooted, development mode. Evidence = the owner's
+reports and `vinyl_log.txt` (2026-11-27). Nothing below is claimed without that evidence.
+
+| Feature | Version | Result | Evidence |
+|---|---|---|---|
+| Unsigned BAR installs and runs | 1.0–1.4.1 | PASS | owner |
+| Playback, track changes | 1.4.1 | PASS | log: media state 2, track titles |
+| Real spectrum MP3 | 1.4.1 | PASS (analysis) | log: `[Spectrum] ready 7216 frames` |
+| Hub "Đang phát" item | 1.4.0 | PASS | owner: "hub rồi" |
+| NowPlaying volume overlay (unlocked) | 1.4.1 | PASS | owner |
+| NowPlaying on lock screen | 1.4.1 | FAIL | owner; log shows acquired + metadata + icon exists, so it is OS behaviour, cause unknown |
+| 9-slice backgrounds | ≤1.4.1 | FAIL → fixed in 1.4.2 | log: `nineslicemargins` not recognised |
+| ONYX UI (1.5.0) | 1.5.0 | NOT TESTED | builds in CI only |
+| FLAC spectrum, M4A "unavailable" state | 1.5.0 | NOT TESTED | |
+| Search accent folding, folders, queue edit | 1.5.0 | NOT TESTED | |
+| Keyboard shortcuts, trackpad | 1.5.0 | NOT TESTED | trackpad focus traversal not implemented yet |
+
+Still to test per spec M4: 1000+ tracks, long file names, SD removal, corrupt file, calls,
+headphones unplug, Bluetooth, restart, CPU/RAM/battery, visualizer fps.

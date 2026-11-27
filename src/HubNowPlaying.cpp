@@ -82,7 +82,7 @@ bool HubNowPlaying::init()
     uds_account_removed(ctx(m_handle), ACCOUNT_ID);
     uds_account_data_t *account = uds_account_data_create();
     uds_account_data_set_id(account, ACCOUNT_ID);
-    uds_account_data_set_name(account, "Vinyl");
+    uds_account_data_set_name(account, "ONYX Music");
     uds_account_data_set_description(account, "");
     uds_account_data_set_icon(account, HUB_ICON_FILE);
     uds_account_data_set_target_name(account, HUB_INVOKE_TARGET);
@@ -96,7 +96,7 @@ bool HubNowPlaying::init()
     uds_category_data_t *category = uds_category_data_create();
     uds_category_data_set_id(category, CATEGORY_ID);
     uds_category_data_set_account_id(category, ACCOUNT_ID);
-    uds_category_data_set_name(category, "Vinyl");
+    uds_category_data_set_name(category, "ONYX Music");
     rc = uds_category_added(ctx(m_handle), category);
     if (rc != UDS_SUCCESS) rc = uds_category_updated(ctx(m_handle), category);
     uds_category_data_destroy(category);
@@ -107,7 +107,7 @@ bool HubNowPlaying::init()
     uds_item_action_data_set_action(a, "bb.action.OPEN");
     uds_item_action_data_set_target(a, HUB_INVOKE_TARGET);
     uds_item_action_data_set_type(a, "application");
-    uds_item_action_data_set_title(a, "Mở Vinyl");
+    uds_item_action_data_set_title(a, "Mở ONYX Music");
     uds_item_action_data_set_image_source(a, HUB_ITEM_ICON);
     uds_item_action_data_set_mime_type(a, HUB_MIME_TYPE);
     uds_item_action_data_set_placement(a, UDS_PLACEMENT_DEFAULT);
