@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.1 (untested on device)
+- Now Playing re-laid out like the approved kit: cover on the left, title / artist / album ·
+  format, heart · lyrics · queue · timer icons and the real spectrum on the right; full-width
+  seek; flat transport with a 96 px gradient play button; "⌄" back and "…" menu
+  (search, full-screen spectrum, queue). Lyrics and timer stay dimmed until milestone B.
+
 ## 1.6.0 – ONYX UI kit (untested on device)
 - New look from the approved UI kit (G:\ONYX-UI-Kit.png): ChatGPT-generated line icons,
   neon wave banner, dark purple page background, purple gradient app icon (also Hub icon),

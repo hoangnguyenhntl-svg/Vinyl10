@@ -8,6 +8,8 @@ Container {
     property string titleText: ""
     property bool showBack: true
     property bool showSearch: true
+    property string backIcon: "asset:///images/onyx/o_back.png"
+    property string searchIcon: "asset:///images/onyx/o_search.png"
     signal back()
     signal search()
 
@@ -40,7 +42,7 @@ Container {
             verticalAlignment: VerticalAlignment.Center
             preferredWidth: 60
             preferredHeight: 56
-            icon: "asset:///images/onyx/o_back.png"
+            icon: hdr.backIcon
             iconSize: 32
             onClicked: hdr.back()
         }
@@ -63,7 +65,7 @@ Container {
             verticalAlignment: VerticalAlignment.Center
             preferredWidth: 60
             preferredHeight: 56
-            icon: "asset:///images/onyx/o_search.png"
+            icon: hdr.searchIcon
             iconSize: 32
             onClicked: hdr.search()
         }
