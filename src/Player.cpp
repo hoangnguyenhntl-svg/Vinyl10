@@ -47,6 +47,7 @@ Player::Player(QObject *parent)
     m_shuffle = s.value("shuffle", false).toBool();
     m_repeat = s.value("repeat", 0).toInt();
     m_favorites = s.value("favorites").toStringList();
+    m_recent = s.value("recent").toStringList();
 
     m_player->setStatusInterval(250);
 
@@ -172,6 +173,11 @@ void Player::load(int index, bool autoplay)
     m_duration = t.value("duration").toInt();
     m_spec.clear();
     m_specPath = t.value("path").toString();
+    m_recent.removeAll(m_specPath);
+    m_recent.prepend(m_specPath);
+    while (m_recent.size() > 30) m_recent.removeLast();
+    { QSettings s; s.setValue("recent", m_recent); }
+    emit recentChanged();
     emit spectrumChanged();
     if (Spectrum::canAnalyze(m_specPath)) m_spectrum->analyze(m_specPath);
     else m_spectrum->cancel();
@@ -365,4 +371,50 @@ QUrl Player::nowPlayingIcon(const QVariantMap &t)
     QStringList parts = QDir::homePath().split(QLatin1Char('/'), QString::SkipEmptyParts);
     QString appId = parts.size() >= 2 ? parts.at(parts.size() - 2) : QString();
     return QUrl::fromLocalFile(QString::fromLatin1("/apps/%1/public/res_hub/ic_hub.png").arg(appId));
+}
+bool Player::spectrumSupported() const
+{
+    return hasCurrent() && Spectrum::canAnalyze(current().value("path").toString());
+}
+
+QVariantList Player::recent() const
+{
+    QVariantList l;
+    foreach (const QString &p, m_recent) l << p;
+    return l;
+}
+
+void Player::removeFromQueue(int i)
+{
+    if (i < 0 || i >= m_queue.size() || i == m_index) return;
+    m_queue.removeAt(i);
+    m_order.removeAll(i);
+    for (int k = 0; k < m_order.size(); ++k) if (m_order[k] > i) m_order[k]--;
+    if (i < m_index) m_index--;
+    emit queueChanged();
+    emit currentChanged();
+}
+
+void Player::clearQueue()
+{
+    if (!hasCurrent()) { m_queue.clear(); m_order.clear(); m_index = -1; emit queueChanged(); emit currentChanged(); return; }
+    const QVariant cur = m_queue.at(m_index);
+    m_queue.clear();
+    m_queue << cur;
+    m_index = 0;
+    buildOrder();
+    emit queueChanged();
+    emit currentChanged();
+}
+
+QVariant Player::setting(const QString &key, const QVariant &def) const
+{
+    QSettings s;
+    return s.value("ui/" + key, def);
+}
+
+void Player::setSetting(const QString &key, const QVariant &value)
+{
+    QSettings s;
+    s.setValue("ui/" + key, value);
 }

@@ -31,6 +31,9 @@ class Player : public QObject
     Q_PROPERTY(QVariantList favorites READ favorites NOTIFY favoritesChanged)
     Q_PROPERTY(bool currentFavorite READ currentFavorite NOTIFY favoritesChanged)
     Q_PROPERTY(bool spectrumReady READ spectrumReady NOTIFY spectrumChanged)
+    // true when the current format can be analysed (MP3/FLAC); otherwise the UI shows "unavailable"
+    Q_PROPERTY(bool spectrumSupported READ spectrumSupported NOTIFY currentChanged)
+    Q_PROPERTY(QVariantList recent READ recent NOTIFY recentChanged)
 
 public:
     explicit Player(QObject *parent = 0);
@@ -50,6 +53,8 @@ public:
     QVariantList favorites() const;
     bool currentFavorite() const;
     bool spectrumReady() const { return !m_spec.isEmpty(); }
+    bool spectrumSupported() const;
+    QVariantList recent() const;
 
     Q_INVOKABLE void playTracks(const QVariantList &tracks, int index);
     Q_INVOKABLE void shuffleTracks(const QVariantList &tracks);
@@ -67,6 +72,10 @@ public:
     Q_INVOKABLE bool isCurrent(const QString &path) const;
     // 24 band levels (0..255) of the real audio at the current playback position; empty if not analysed
     Q_INVOKABLE QVariantList spectrumNow() const;
+    Q_INVOKABLE void removeFromQueue(int queueIndex);
+    Q_INVOKABLE void clearQueue();   // keeps the current track
+    Q_INVOKABLE QVariant setting(const QString &key, const QVariant &def) const;
+    Q_INVOKABLE void setSetting(const QString &key, const QVariant &value);
 
 Q_SIGNALS:
     void currentChanged();
@@ -79,6 +88,7 @@ Q_SIGNALS:
     void favoritesChanged();
     void errorMessage(const QString &message);
     void spectrumChanged();
+    void recentChanged();
 
 private Q_SLOTS:
     void onPosition(unsigned int pos);
@@ -112,6 +122,7 @@ private:
     bool m_shuffle;
     int m_repeat;           // 0 off, 1 all, 2 one
     QStringList m_favorites;
+    QStringList m_recent;     // recently played paths, newest first
     Spectrum *m_spectrum;
     HubNowPlaying *m_hub;   // "Đang phát: <title>" item in the BlackBerry Hub
     QByteArray m_spec;      // frames * Spectrum::BANDS levels for the current track

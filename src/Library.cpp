@@ -308,6 +308,7 @@ QVariantMap Library::decorate(const QVariantMap &raw) const
     m["bg"] = ck.isEmpty() ? QString() : QUrl::fromLocalFile(base + "_bg.jpg").toString();
     m["durationText"] = formatDuration(raw.value("duration").toLongLong());
     m["albumKey"] = raw.value("dir").toString() + "|" + raw.value("album").toString().toLower();
+    m["search"] = fold(raw.value("title").toString() + " " + raw.value("artist").toString() + " " + raw.value("album").toString());
     return m;
 }
 
@@ -318,6 +319,8 @@ void Library::rebuild()
     m_albumOrder.clear();
     m_artists.clear();
     m_artistOrder.clear();
+    m_folders.clear();
+    m_folderOrder.clear();
 
     QMap<QString, TrackList> albumTracks;
     foreach (const QVariantMap &raw, m_tracks) {
@@ -335,6 +338,18 @@ void Library::rebuild()
             ar["cover"] = t.value("cover");
             ar["bg"] = t.value("bg");
         }
+
+        const QString dir = raw.value("dir").toString();
+        QVariantMap &fo = m_folders[dir];
+        if (fo.isEmpty()) {
+            fo["path"] = dir;
+            QString nm = dir.section(QLatin1Char('/'), -1, -1, QString::SectionSkipEmpty);
+            fo["name"] = nm.isEmpty() ? dir : nm;
+            fo["where"] = dir.startsWith(QLatin1String("/accounts/1000/removable")) ? QString::fromUtf8("Thẻ nhớ") : QString::fromUtf8("Máy");
+            fo["count"] = 0;
+        }
+        fo["count"] = fo.value("count").toInt() + 1;
+        if (fo.value("thumb").toString().isEmpty()) fo["thumb"] = t.value("thumb");
     }
     qSort(m_decorated.begin(), m_decorated.end(), trackLess);
 
@@ -394,6 +409,13 @@ void Library::rebuild()
             names.swap(j, j - 1);
     m_artistOrder = names;
 
+    QStringList dirs = m_folders.keys();
+    for (int i = 1; i < dirs.size(); ++i)
+        for (int j = i; j > 0 && QString::localeAwareCompare(m_folders[dirs[j]].value("name").toString().toLower(),
+                                                             m_folders[dirs[j - 1]].value("name").toString().toLower()) < 0; --j)
+            dirs.swap(j, j - 1);
+    m_folderOrder = dirs;
+
     emit libraryChanged();
 }
 
@@ -417,15 +439,11 @@ QVariantList Library::artists() const
 
 QVariantList Library::tracks(const QString &filter) const
 {
-    const QString f = filter.trimmed();
+    const QString f = fold(filter.trimmed());
     if (f.isEmpty()) return m_decorated;
     QVariantList out;
     foreach (const QVariant &v, m_decorated) {
-        const QVariantMap t = v.toMap();
-        if (t.value("title").toString().contains(f, Qt::CaseInsensitive) ||
-            t.value("artist").toString().contains(f, Qt::CaseInsensitive) ||
-            t.value("album").toString().contains(f, Qt::CaseInsensitive))
-            out << t;
+        if (v.toMap().value("search").toString().contains(f)) out << v;
     }
     return out;
 }
@@ -472,4 +490,43 @@ QVariantList Library::tracksByPaths(const QVariantList &paths) const
         if (it != idx.constEnd()) out << it.value();
     }
     return out;
+}
+
+QVariantList Library::folders() const
+{
+    QVariantList out;
+    foreach (const QString &k, m_folderOrder) {
+        QVariantMap f = m_folders.value(k);
+        f["meta"] = QString::fromUtf8("%1 bài · %2").arg(f.value("count").toInt()).arg(f.value("where").toString());
+        out << f;
+    }
+    return out;
+}
+
+QVariantList Library::folderTracks(const QString &dir) const
+{
+    TrackList list;
+    foreach (const QVariant &v, m_decorated) {
+        const QVariantMap t = v.toMap();
+        if (t.value("dir").toString() == dir) list << t;
+    }
+    qSort(list.begin(), list.end(), albumOrderLess);
+    QVariantList out;
+    foreach (const QVariantMap &t, list) out << t;
+    return out;
+}
+
+QString Library::fold(const QString &s)
+{
+    const QString d = s.normalized(QString::NormalizationForm_D);
+    QString out;
+    out.reserve(d.size());
+    for (int i = 0; i < d.size(); ++i) {
+        QChar c = d.at(i);
+        if (c.category() == QChar::Mark_NonSpacing) continue;
+        if (c.unicode() == 0x0111) c = QLatin1Char('d');
+        else if (c.unicode() == 0x0110) c = QLatin1Char('D');
+        out.append(c);
+    }
+    return out.toLower();
 }
