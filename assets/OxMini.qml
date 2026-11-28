@@ -13,17 +13,18 @@ Container {
 
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
-        preferredHeight: 76
+        preferredHeight: 104
         layout: DockLayout {}
         OxCard {
-            color: mini.pressedNow ? "#1C1633" : "#2B1F55"
-            borderColor: mini.pressedNow ? "#00DDF5" : "#A855F7"
+            color: "#1E1838"
+            borderColor: mini.pressedNow ? "#00DDF5" : "#6D4BC4"
+            radius: 20
         }
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
-            leftPadding: 10
-            rightPadding: 8
+            leftPadding: 14
+            rightPadding: 14
             layout: StackLayout {
                 orientation: LayoutOrientation.LeftToRight
             }
@@ -37,22 +38,22 @@ Container {
                     orientation: LayoutOrientation.LeftToRight
                 }
                 ImageView {
-                    imageSource: player.current.thumb ? player.current.thumb : "asset:///images/onyx/o_nocover_t.png"
-                    preferredWidth: 56
-                    preferredHeight: 56
-                    minWidth: 56
-                    scalingMethod: ScalingMethod.AspectFill
+                    imageSource: player.current.cover ? player.current.cover : "asset:///images/onyx/o_nocover.png"
+                    preferredWidth: 80
+                    preferredHeight: 80
+                    minWidth: 80
+                    scalingMethod: ScalingMethod.AspectFit
                     verticalAlignment: VerticalAlignment.Center
                 }
                 Container {
-                    leftPadding: 12
+                    leftPadding: 18
                     verticalAlignment: VerticalAlignment.Center
                     Label {
                         text: player.current.title ? player.current.title : ""
                         bottomMargin: 0
                         textStyle.color: Color.create("#F5F2FF")
                         textStyle.fontSize: FontSize.PointValue
-                        textStyle.fontSizeValue: 5.8
+                        textStyle.fontSizeValue: 7
                         textStyle.fontWeight: FontWeight.Bold
                     }
                     Label {
@@ -60,7 +61,7 @@ Container {
                         topMargin: 0
                         textStyle.color: Color.create("#A79CC0")
                         textStyle.fontSize: FontSize.PointValue
-                        textStyle.fontSizeValue: 4.8
+                        textStyle.fontSizeValue: 5.8
                     }
                 }
                 onTouch: {
@@ -75,20 +76,20 @@ Container {
             }
             OxButton {
                 round: true
-                preferredWidth: 64
-                preferredHeight: 60
+                preferredWidth: 84
+                preferredHeight: 76
                 verticalAlignment: VerticalAlignment.Center
-                iconSize: 28
+                iconSize: 34
                 iconColor: "#FFFFFF"
                 icon: player.playing ? "asset:///images/onyx/o_pause.png" : "asset:///images/onyx/o_play.png"
                 onClicked: player.toggle()
             }
             OxButton {
                 flat: true
-                preferredWidth: 56
-                preferredHeight: 60
+                preferredWidth: 70
+                preferredHeight: 76
                 verticalAlignment: VerticalAlignment.Center
-                iconSize: 30
+                iconSize: 38
                 icon: "asset:///images/onyx/o_next.png"
                 onClicked: player.next()
             }

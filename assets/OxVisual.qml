@@ -1,14 +1,14 @@
 import bb.cascades 1.3
 
-// Visualize, as scene 8: big real spectrum, "< mode >" with page dots, mode thumbnails.
-// Tap the spectrum for full screen. Modes available now: Spectrum Bars, Mirror Bars
-// (the other modes of the spec come in milestone C).
+// Visualize, as scene 8: ChatGPT neon backdrop (viz_bg, horizon at y=300), the real spectrum
+// standing on the horizon with a faint reflection, "< mode >" + dots, mode thumbnails.
+// Modes: Spectrum Bars, Mirror Bars, Circle. Tap the visual to hide the controls.
 Page {
     id: pg
     property variant nav
     property string tabName: "visual"
     property int modeIndex: 0
-    property variant modes: ["Spectrum Bars", "Mirror Bars"]
+    property variant modes: ["Spectrum Bars", "Mirror Bars", "Circle"]
     property bool full: false
     actionBarVisibility: ChromeVisibility.Hidden
 
@@ -33,162 +33,195 @@ Page {
         ]
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
+        layout: DockLayout {}
 
-        OxHeader {
-            visible: !pg.full
-            titleText: "Visualize"
-            showSearch: false
-            onBack: pg.nav.pop()
-        }
-
-        // spectrum area
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
-            verticalAlignment: VerticalAlignment.Fill
-            leftPadding: 24
-            rightPadding: 24
-            topPadding: 10
-            layoutProperties: StackLayoutProperties {
-                spaceQuota: 1
-            }
-            layout: DockLayout {}
-            attachedObjects: [
-                LayoutUpdateHandler {
-                    id: area
-                }
-            ]
-            OxSpectrum {
-                verticalAlignment: pg.modeIndex == 1 ? VerticalAlignment.Center : VerticalAlignment.Bottom
-                maxH: Math.max(120, Math.round(area.layoutFrame.height) - 20)
-                mirrored: pg.modeIndex == 1
-                active: pg.nav ? pg.nav.top == pg : true
-            }
-            gestureHandlers: [
-                TapHandler {
-                    onTapped: pg.full = !pg.full
-                }
-            ]
-        }
+            verticalAlignment: pg.full ? VerticalAlignment.Center : VerticalAlignment.Fill
 
-        // now playing line
-        Label {
-            visible: !pg.full
-            text: player.hasCurrent ? (player.current.title + (player.current.artist ? " · " + player.current.artist : "")) : "Chưa phát bài nào"
-            topMargin: 6
-            horizontalAlignment: HorizontalAlignment.Center
-            maxWidth: 660
-            textStyle.color: Color.create("#A79CC0")
-            textStyle.fontSize: FontSize.PointValue
-            textStyle.fontSizeValue: 5.2
-        }
-
-        // < mode >
-        Container {
-            visible: !pg.full
-            horizontalAlignment: HorizontalAlignment.Fill
-            leftPadding: 60
-            rightPadding: 60
-            topPadding: 4
-            layout: DockLayout {}
-            OxButton {
-                flat: true
-                horizontalAlignment: HorizontalAlignment.Left
-                preferredWidth: 64
-                preferredHeight: 56
-                iconSize: 34
-                icon: "asset:///images/onyx/o_left.png"
-                onClicked: pg.modeIndex = (pg.modeIndex + pg.modes.length - 1) % pg.modes.length
+            OxHeader {
+                visible: !pg.full
+                titleText: "Visualize"
+                showSearch: false
+                onBack: pg.nav.pop()
             }
+
+            // visual area: 720 x 390, backdrop horizon at y = 300
+            Container {
+                horizontalAlignment: HorizontalAlignment.Fill
+                preferredHeight: 390
+                layout: DockLayout {}
+                ImageView {
+                    imageSource: "asset:///images/onyx/viz_bg.png"
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    verticalAlignment: VerticalAlignment.Fill
+                    scalingMethod: ScalingMethod.Fill
+                }
+                // bars standing on the horizon
+                Container {
+                    visible: pg.modeIndex == 0
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    verticalAlignment: VerticalAlignment.Top
+                    leftPadding: 30
+                    rightPadding: 30
+                    topPadding: 40
+                    OxSpectrum {
+                        maxH: 258
+                        gap: 8
+                        active: pg.modeIndex == 0 && (pg.nav ? pg.nav.top == pg : true)
+                    }
+                }
+                // reflection below the horizon (same real data, flipped, faint)
+                Container {
+                    visible: pg.modeIndex == 0
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    verticalAlignment: VerticalAlignment.Top
+                    leftPadding: 30
+                    rightPadding: 30
+                    topPadding: 302
+                    opacity: 0.22
+                    OxSpectrum {
+                        maxH: 258
+                        gap: 8
+                        scaleY: -0.3
+                        showNote: false
+                        pivotY: -129
+                        active: pg.modeIndex == 0 && (pg.nav ? pg.nav.top == pg : true)
+                    }
+                }
+                // mirrored bars centred in the upper part
+                Container {
+                    visible: pg.modeIndex == 1
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    verticalAlignment: VerticalAlignment.Top
+                    leftPadding: 30
+                    rightPadding: 30
+                    topPadding: 30
+                    OxSpectrum {
+                        maxH: 270
+                        gap: 7
+                        mirrored: true
+                        active: pg.modeIndex == 1 && (pg.nav ? pg.nav.top == pg : true)
+                    }
+                }
+                // circle
+                Container {
+                    visible: pg.modeIndex == 2
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    verticalAlignment: VerticalAlignment.Top
+                    topPadding: 14
+                    OxSpectrum {
+                        maxH: 340
+                        circle: true
+                        active: pg.modeIndex == 2 && (pg.nav ? pg.nav.top == pg : true)
+                    }
+                }
+                gestureHandlers: [
+                    TapHandler {
+                        onTapped: pg.full = !pg.full
+                    }
+                ]
+            }
+
+            // now playing line
             Label {
-                text: pg.modes[pg.modeIndex]
+                visible: !pg.full
+                text: player.hasCurrent ? (player.current.title + (player.current.artist ? " · " + player.current.artist : "")) : "Chưa phát bài nào"
+                topMargin: 2
                 horizontalAlignment: HorizontalAlignment.Center
-                verticalAlignment: VerticalAlignment.Center
-                textStyle.color: Color.create("#F5F2FF")
+                maxWidth: 660
+                textStyle.color: Color.create("#A79CC0")
                 textStyle.fontSize: FontSize.PointValue
-                textStyle.fontSizeValue: 7.5
-                textStyle.fontWeight: FontWeight.Bold
+                textStyle.fontSizeValue: 5.2
             }
-            OxButton {
-                flat: true
-                horizontalAlignment: HorizontalAlignment.Right
-                preferredWidth: 64
-                preferredHeight: 56
-                iconSize: 34
-                icon: "asset:///images/onyx/o_right.png"
-                onClicked: pg.modeIndex = (pg.modeIndex + 1) % pg.modes.length
-            }
-        }
-        // page dots
-        Container {
-            visible: !pg.full
-            horizontalAlignment: HorizontalAlignment.Center
-            layout: StackLayout {
-                orientation: LayoutOrientation.LeftToRight
-            }
-            Container {
-                preferredWidth: 12
-                preferredHeight: 12
-                background: Color.create(pg.modeIndex == 0 ? "#FFFFFF" : "#4B4368")
-            }
-            Container {
-                leftMargin: 12
-                preferredWidth: 12
-                preferredHeight: 12
-                background: Color.create(pg.modeIndex == 1 ? "#FFFFFF" : "#4B4368")
-            }
-        }
 
-        // mode thumbnails
-        Container {
-            visible: !pg.full
-            horizontalAlignment: HorizontalAlignment.Center
-            topPadding: 14
-            bottomPadding: 18
-            layout: StackLayout {
-                orientation: LayoutOrientation.LeftToRight
-            }
+            // < mode >
             Container {
-                preferredWidth: 124
-                preferredHeight: 124
+                visible: !pg.full
+                horizontalAlignment: HorizontalAlignment.Fill
+                leftPadding: 60
+                rightPadding: 60
                 layout: DockLayout {}
-                OxCard {
-                    color: pg.modeIndex == 0 ? "#1C1633" : "#1C1633"
-                    borderColor: pg.modeIndex == 0 ? "#00DDF5" : "#2E2650"
+                OxButton {
+                    flat: true
+                    horizontalAlignment: HorizontalAlignment.Left
+                    preferredWidth: 64
+                    preferredHeight: 50
+                    iconSize: 34
+                    icon: "asset:///images/onyx/o_left.png"
+                    onClicked: pg.modeIndex = (pg.modeIndex + pg.modes.length - 1) % pg.modes.length
                 }
-                ImageView {
-                    imageSource: "asset:///images/onyx/viz_bars.png"
-                    preferredWidth: 112
-                    preferredHeight: 112
+                Label {
+                    text: pg.modes[pg.modeIndex]
                     horizontalAlignment: HorizontalAlignment.Center
                     verticalAlignment: VerticalAlignment.Center
+                    textStyle.color: Color.create("#F5F2FF")
+                    textStyle.fontSize: FontSize.PointValue
+                    textStyle.fontSizeValue: 7.5
+                    textStyle.fontWeight: FontWeight.Bold
                 }
-                gestureHandlers: [
-                    TapHandler {
-                        onTapped: pg.modeIndex = 0
-                    }
-                ]
+                OxButton {
+                    flat: true
+                    horizontalAlignment: HorizontalAlignment.Right
+                    preferredWidth: 64
+                    preferredHeight: 50
+                    iconSize: 34
+                    icon: "asset:///images/onyx/o_right.png"
+                    onClicked: pg.modeIndex = (pg.modeIndex + 1) % pg.modes.length
+                }
             }
+            // page dots
             Container {
-                leftMargin: 20
-                preferredWidth: 124
-                preferredHeight: 124
-                layout: DockLayout {}
-                OxCard {
-                    color: pg.modeIndex == 1 ? "#1C1633" : "#1C1633"
-                    borderColor: pg.modeIndex == 1 ? "#00DDF5" : "#2E2650"
+                visible: !pg.full
+                horizontalAlignment: HorizontalAlignment.Center
+                layout: StackLayout {
+                    orientation: LayoutOrientation.LeftToRight
                 }
-                ImageView {
-                    imageSource: "asset:///images/onyx/viz_mirror.png"
-                    preferredWidth: 112
-                    preferredHeight: 112
-                    horizontalAlignment: HorizontalAlignment.Center
-                    verticalAlignment: VerticalAlignment.Center
+                Container {
+                    preferredWidth: 10
+                    preferredHeight: 10
+                    background: Color.create(pg.modeIndex == 0 ? "#FFFFFF" : "#4B4368")
                 }
-                gestureHandlers: [
-                    TapHandler {
-                        onTapped: pg.modeIndex = 1
-                    }
-                ]
+                Container {
+                    leftMargin: 12
+                    preferredWidth: 10
+                    preferredHeight: 10
+                    background: Color.create(pg.modeIndex == 1 ? "#FFFFFF" : "#4B4368")
+                }
+                Container {
+                    leftMargin: 12
+                    preferredWidth: 10
+                    preferredHeight: 10
+                    background: Color.create(pg.modeIndex == 2 ? "#FFFFFF" : "#4B4368")
+                }
+            }
+
+            // mode thumbnails (ChatGPT art)
+            Container {
+                visible: !pg.full
+                horizontalAlignment: HorizontalAlignment.Center
+                topPadding: 10
+                bottomPadding: 8
+                layout: StackLayout {
+                    orientation: LayoutOrientation.LeftToRight
+                }
+                OxVizThumb {
+                    image: "asset:///images/onyx/viz_t0.png"
+                    selected: pg.modeIndex == 0
+                    onClicked: pg.modeIndex = 0
+                }
+                OxVizThumb {
+                    leftMargin: 18
+                    image: "asset:///images/onyx/viz_t1.png"
+                    selected: pg.modeIndex == 1
+                    onClicked: pg.modeIndex = 1
+                }
+                OxVizThumb {
+                    leftMargin: 18
+                    image: "asset:///images/onyx/viz_t2.png"
+                    selected: pg.modeIndex == 2
+                    onClicked: pg.modeIndex = 2
+                }
             }
         }
     }

@@ -45,6 +45,6 @@ Add-Type -Path (Join-Path $PSScriptRoot 'OnyxScenes.cs') -ReferencedAssemblies S
 [OnyxScenes]::Logo($Icon, $Out)
 [OnyxScenes]::RotateIcon($Out, 'more', 'more_v')
 [OnyxScenes]::Palette($Out)
-[OnyxScenes]::VizThumbs($Out)
 [OnyxScenes]::Splash((Join-Path $art 'background.png'), $Icon, (Join-Path (Split-Path -Parent $Icon) 'splash_720.png'))
 [OnyxScenes]::Corners($Out)
+[OnyxScenes]::VizArt((Join-Path $art 'viz_backdrop.png'), (Join-Path $art 'viz_thumbs.png'), $Out)

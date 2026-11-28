@@ -41,7 +41,36 @@ public static class OnyxScenes
     }
 
     // white quarter-disc corners (tinted in QML) for OxCard: rounded cards without 9-slice
+    // corner PATCHES for OxCard: S x S image, quarter disc of radius R = 0.8 S at the outer corner,
+    // the remaining inner strip filled solid, so the patch overlaps the card body (no seams)
     public static void Corners(string dir)
+    {
+        int S = 40, R = 32, ss = 8;
+        string[] names = { "corner_tl", "corner_tr", "corner_bl", "corner_br" };
+        for (int k = 0; k < 4; k++)
+        {
+            using (Bitmap big = new Bitmap(S * ss, S * ss, PixelFormat.Format32bppArgb))
+            {
+                using (Graphics g = Graphics.FromImage(big))
+                using (Brush w = new SolidBrush(Color.White))
+                {
+                    g.SmoothingMode = SmoothingMode.AntiAlias;
+                    g.Clear(Color.Transparent);
+                    // build for TL, then flip
+                    g.FillEllipse(w, 0, 0, 2 * R * ss, 2 * R * ss);
+                    g.SmoothingMode = SmoothingMode.None;
+                    g.FillRectangle(w, R * ss, 0, (S - R) * ss, S * ss);
+                    g.FillRectangle(w, 0, R * ss, S * ss, (S - R) * ss);
+                }
+                if (k == 1) big.RotateFlip(RotateFlipType.RotateNoneFlipX);
+                if (k == 2) big.RotateFlip(RotateFlipType.RotateNoneFlipY);
+                if (k == 3) big.RotateFlip(RotateFlipType.RotateNoneFlipXY);
+                using (Bitmap s = Resize(big, S, S)) s.Save(Path.Combine(dir, names[k] + ".png"), ImageFormat.Png);
+            }
+        }
+    }
+
+    public static void CornersOld(string dir)
     {
         int n = 32, ss = 8;
         string[] names = { "corner_tl", "corner_tr", "corner_bl", "corner_br" };
@@ -61,6 +90,71 @@ public static class OnyxScenes
                     g.FillEllipse(w, cx - R, cy - R, 2 * R, 2 * R);
                 }
                 using (Bitmap s = Resize(big, n, n)) s.Save(Path.Combine(dir, names[k] + ".png"), ImageFormat.Png);
+            }
+        }
+    }
+
+    // ChatGPT visualizer art: backdrop cropped to the Visualize area (720x390, horizon at y=300)
+    // and the 2x2 mode thumbnail sheet split into viz_t0..viz_t3 (160 px)
+    public static void VizArt(string backdrop, string thumbs, string dir)
+    {
+        using (Bitmap src = new Bitmap(backdrop))
+        {
+            // horizon line of the generated backdrop: brightest row between 45% and 75% height
+            int best = src.Height / 2; double bestV = -1;
+            for (int y = src.Height * 45 / 100; y < src.Height * 75 / 100; y++)
+            {
+                double v = 0;
+                for (int x = src.Width / 4; x < src.Width * 3 / 4; x += 8)
+                { Color c = src.GetPixel(x, y); v += c.R + c.G + c.B; }
+                if (v > bestV) { bestV = v; best = y; }
+            }
+            int ch = (int)Math.Round(src.Width * 390.0 / 720.0);
+            int top = Math.Max(0, Math.Min(src.Height - ch, best - (int)Math.Round(ch * 300.0 / 390.0)));
+            using (Bitmap b = new Bitmap(720, 390, PixelFormat.Format32bppArgb))
+            {
+                using (Graphics g = Graphics.FromImage(b))
+                {
+                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                    g.DrawImage(src, new Rectangle(0, 0, 720, 390), new Rectangle(0, top, src.Width, ch), GraphicsUnit.Pixel);
+                }
+                b.Save(Path.Combine(dir, "viz_bg.png"), ImageFormat.Png);
+            }
+        }
+        using (Bitmap src = new Bitmap(thumbs))
+        {
+            int cw = src.Width / 2, chh = src.Height / 2;
+            for (int k = 0; k < 4; k++)
+            {
+                // each tile sits inside its quarter with a black margin: crop to the non-black bounds
+                Rectangle q = new Rectangle((k % 2) * cw, (k / 2) * chh, cw, chh);
+                int minX = q.Right, minY = q.Bottom, maxX = q.X, maxY = q.Y;
+                for (int x = q.X; x < q.Right; x += 2) for (int y = q.Y; y < q.Bottom; y += 2)
+                {
+                    Color c = src.GetPixel(x, y);
+                    if (c.R + c.G + c.B > 60) { if (x < minX) minX = x; if (y < minY) minY = y; if (x > maxX) maxX = x; if (y > maxY) maxY = y; }
+                }
+                Rectangle r = Rectangle.FromLTRB(minX, minY, maxX + 1, maxY + 1);
+                int side = Math.Max(r.Width, r.Height);
+                Rectangle sq = new Rectangle(r.X + (r.Width - side) / 2, r.Y + (r.Height - side) / 2, side, side);
+                using (Bitmap b = new Bitmap(160, 160, PixelFormat.Format32bppArgb))
+                {
+                    using (Graphics g = Graphics.FromImage(b))
+                    {
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                        g.DrawImage(src, new Rectangle(0, 0, 160, 160), sq, GraphicsUnit.Pixel);
+                    }
+                    // black outside the rounded tile -> transparent
+                    for (int x = 0; x < 160; x++) for (int y = 0; y < 160; y++)
+                    {
+                        Color c = b.GetPixel(x, y);
+                        int m = Math.Max(c.R, Math.Max(c.G, c.B));
+                        if (m < 14) b.SetPixel(x, y, Color.Transparent);
+                    }
+                    b.Save(Path.Combine(dir, "viz_t" + k + ".png"), ImageFormat.Png);
+                }
             }
         }
     }

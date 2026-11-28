@@ -428,14 +428,11 @@ namespace {
 struct EqEntry { EqualizerPreset::Type type; const char *name; };
 const EqEntry kEq[] = {
     { EqualizerPreset::Off, "Tắt (Flat)" },
-    { EqualizerPreset::Pop, "Pop" },
     { EqualizerPreset::Rock, "Rock" },
     { EqualizerPreset::Jazz, "Jazz" },
-    { EqualizerPreset::Classical, "Classical" },
     { EqualizerPreset::Dance, "Dance" },
     { EqualizerPreset::Electronic, "Electronic" },
     { EqualizerPreset::HipHop, "Hip-Hop" },
-    { EqualizerPreset::RnB, "R&B" },
     { EqualizerPreset::Acoustic, "Acoustic" },
     { EqualizerPreset::Piano, "Piano" },
     { EqualizerPreset::Lounge, "Lounge" },
@@ -443,11 +440,8 @@ const EqEntry kEq[] = {
     { EqualizerPreset::BassLower, "Giảm bass" },
     { EqualizerPreset::TrebleBoost, "Tăng treble" },
     { EqualizerPreset::TrebleLower, "Giảm treble" },
-    { EqualizerPreset::VocalBoost, "Tăng giọng hát" },
     { EqualizerPreset::SpokenWord, "Giọng nói" },
-    { EqualizerPreset::SmallSpeakers, "Loa nhỏ" },
-    { EqualizerPreset::Airplane, "Máy bay" },
-    { EqualizerPreset::Extreme, "Extreme" }
+    { EqualizerPreset::Airplane, "Máy bay" }
 };
 const int kEqCount = int(sizeof(kEq) / sizeof(kEq[0]));
 }

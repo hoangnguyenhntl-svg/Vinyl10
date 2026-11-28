@@ -92,6 +92,13 @@ Page {
                 }
                 OxListCard {
                     topMargin: 10
+                    icon: "asset:///images/onyx/o_playlist.png"
+                    text: "Playlist"
+                    count: pg.fmt(playlists.count)
+                    onClicked: pg.nav.openPlaylists()
+                }
+                OxListCard {
+                    topMargin: 10
                     icon: "asset:///images/onyx/o_heart_off.png"
                     text: "Yêu thích"
                     count: pg.fmt(player.favorites.length)

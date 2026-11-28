@@ -189,16 +189,21 @@ Page {
             horizontalAlignment: HorizontalAlignment.Right
             verticalAlignment: VerticalAlignment.Top
             items: [
+                { "icon": "asset:///images/onyx/o_lyrics.png", "text": "Lời bài hát", "key": "lyrics" },
+                { "icon": "asset:///images/onyx/o_plus.png", "text": "Thêm vào playlist", "key": "addpl" },
                 { "icon": "asset:///images/onyx/o_queue.png", "text": "Hàng đợi", "key": "queue" },
+                { "icon": "asset:///images/onyx/o_eq.png", "text": "Equalizer", "key": "eq" },
                 { "icon": "asset:///images/onyx/o_visual.png", "text": "Visualize", "key": "visual" },
-                { "icon": "asset:///images/onyx/o_search.png", "text": "Tìm kiếm", "key": "search" },
-                { "icon": "asset:///images/onyx/o_lyrics.png", "text": "Lời bài hát (sắp có)", "key": "" }
+                { "icon": "asset:///images/onyx/o_search.png", "text": "Tìm kiếm", "key": "search" }
             ]
             onPicked: {
                 pg.menuOpen = false;
                 if (key == "queue") pg.nav.openQueue();
                 else if (key == "visual") pg.nav.goTab("visual");
                 else if (key == "search") pg.nav.openSearch();
+                else if (key == "lyrics") pg.nav.openLyrics();
+                else if (key == "eq") pg.nav.openEq();
+                else if (key == "addpl") pg.nav.addToPlaylist(player.current.path);
             }
         }
     }

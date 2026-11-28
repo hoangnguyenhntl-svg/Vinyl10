@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.8.0 (untested on device)
+From the owner's photos of 1.7.1 and requests:
+- Fix: small dark hairlines at card corners. OxCard now overlaps its pieces (two solid bands +
+  corner patches with a solid inner strip) instead of butting them.
+- Mini player bigger, like the Home mockup (104 px, 80 px cover, larger text and buttons);
+  Home: Playlist tile, 4 recent covers per row.
+- Playlists (scene 6): Nhạc yêu thích + user playlists (create, rename, delete, play, shuffle),
+  'Thêm vào playlist' from a song's long-press menu and from Now Playing ⋮, remove from playlist.
+  Stored in QSettings (src/Playlists.cpp).
+- Lyrics (scene 9): <song>.lrc next to the audio file or in a Lyrics sub-folder (UTF-8 or
+  Windows-1258), current line highlighted and followed, tap a line to seek (src/Lyrics.cpp).
+- Equalizer (scene 7): on/off, preset picker and quick chips using the BB10 system presets
+  (MediaPlayer::equalizerPreset, 15 presets). BB10 offers no per-band gains, so no sliders.
+- Visualize: ChatGPT neon backdrop with the real spectrum standing on its horizon plus a faint
+  reflection; new Circle mode (48 radial bars); ChatGPT mode thumbnails.
+
 ## 1.7.1 (untested on device)
 From the owner's photos of 1.7.0 on the Q20 (G:\Muzix app bb10\New folder):
 - Fix: rounded card backgrounds never appeared (tiles, rows, mini player, menus, thumbnails).

@@ -12,6 +12,9 @@ Container {
     property variant levels: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     property bool running: false
     property int gap: 9
+    property bool circle: false
+    property bool showNote: true
+    property int ringR: Math.round(sp.maxH * 0.26)
 
     horizontalAlignment: HorizontalAlignment.Fill
     preferredHeight: sp.maxH
@@ -23,7 +26,7 @@ Container {
         var prev = sp.levels;
         var s = (player.playing && player.spectrumReady) ? player.spectrumNow() : [];
         var any = false;
-        var scale = sp.mirrored ? sp.maxH / 2 : sp.maxH;
+        var scale = sp.circle ? Math.round(sp.maxH * 0.22) : (sp.mirrored ? sp.maxH / 2 : sp.maxH);
         for (var k = 0; k < 24; ++k) {
             var target = k < s.length ? Math.round(Math.pow(s[k] / 255.0, 1.7) * scale) : 0;
             var v = Math.max(target, prev[k] - (sp.mirrored ? 4 : 6));
@@ -51,6 +54,7 @@ Container {
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
+        opacity: sp.circle ? 0.0 : 1.0
         layout: StackLayout {
             orientation: LayoutOrientation.LeftToRight
         }
@@ -218,12 +222,307 @@ Container {
     }
 
     Label {
-        visible: player.hasCurrent && (!player.spectrumSupported || !player.spectrumReady)
+        visible: sp.showNote && player.hasCurrent && (!player.spectrumSupported || !player.spectrumReady)
         text: !player.spectrumSupported ? "Phổ âm không khả dụng cho định dạng này" : "Đang phân tích phổ âm…"
         horizontalAlignment: HorizontalAlignment.Center
         verticalAlignment: VerticalAlignment.Center
         textStyle.color: Color.create("#A79CC0")
         textStyle.fontSize: FontSize.PointValue
         textStyle.fontSizeValue: 5
+    }
+    // Circle mode: 48 radial bars, left half mirrors the right half (bass at the top)
+    Container {
+        visible: sp.circle
+        horizontalAlignment: HorizontalAlignment.Fill
+        verticalAlignment: VerticalAlignment.Fill
+        layout: DockLayout {}
+        OxCircleBar {
+            level: sp.levels[0]
+            angle: 0
+            radius: sp.ringR
+            color: "#8B5CF6"
+        }
+        OxCircleBar {
+            level: sp.levels[1]
+            angle: 7.5
+            radius: sp.ringR
+            color: "#8661F6"
+        }
+        OxCircleBar {
+            level: sp.levels[2]
+            angle: 15
+            radius: sp.ringR
+            color: "#8266F5"
+        }
+        OxCircleBar {
+            level: sp.levels[3]
+            angle: 22.5
+            radius: sp.ringR
+            color: "#7D6CF5"
+        }
+        OxCircleBar {
+            level: sp.levels[4]
+            angle: 30
+            radius: sp.ringR
+            color: "#7971F5"
+        }
+        OxCircleBar {
+            level: sp.levels[5]
+            angle: 37.5
+            radius: sp.ringR
+            color: "#7476F4"
+        }
+        OxCircleBar {
+            level: sp.levels[6]
+            angle: 45
+            radius: sp.ringR
+            color: "#707BF4"
+        }
+        OxCircleBar {
+            level: sp.levels[7]
+            angle: 52.5
+            radius: sp.ringR
+            color: "#6B80F4"
+        }
+        OxCircleBar {
+            level: sp.levels[8]
+            angle: 60
+            radius: sp.ringR
+            color: "#6685F3"
+        }
+        OxCircleBar {
+            level: sp.levels[9]
+            angle: 67.5
+            radius: sp.ringR
+            color: "#628BF3"
+        }
+        OxCircleBar {
+            level: sp.levels[10]
+            angle: 75
+            radius: sp.ringR
+            color: "#5D90F3"
+        }
+        OxCircleBar {
+            level: sp.levels[11]
+            angle: 82.5
+            radius: sp.ringR
+            color: "#5995F2"
+        }
+        OxCircleBar {
+            level: sp.levels[12]
+            angle: 90
+            radius: sp.ringR
+            color: "#549AF2"
+        }
+        OxCircleBar {
+            level: sp.levels[13]
+            angle: 97.5
+            radius: sp.ringR
+            color: "#509FF1"
+        }
+        OxCircleBar {
+            level: sp.levels[14]
+            angle: 105
+            radius: sp.ringR
+            color: "#4BA4F1"
+        }
+        OxCircleBar {
+            level: sp.levels[15]
+            angle: 112.5
+            radius: sp.ringR
+            color: "#47AAF1"
+        }
+        OxCircleBar {
+            level: sp.levels[16]
+            angle: 120
+            radius: sp.ringR
+            color: "#42AFF0"
+        }
+        OxCircleBar {
+            level: sp.levels[17]
+            angle: 127.5
+            radius: sp.ringR
+            color: "#3DB4F0"
+        }
+        OxCircleBar {
+            level: sp.levels[18]
+            angle: 135
+            radius: sp.ringR
+            color: "#39B9F0"
+        }
+        OxCircleBar {
+            level: sp.levels[19]
+            angle: 142.5
+            radius: sp.ringR
+            color: "#34BEEF"
+        }
+        OxCircleBar {
+            level: sp.levels[20]
+            angle: 150
+            radius: sp.ringR
+            color: "#30C3EF"
+        }
+        OxCircleBar {
+            level: sp.levels[21]
+            angle: 157.5
+            radius: sp.ringR
+            color: "#2BC9EF"
+        }
+        OxCircleBar {
+            level: sp.levels[22]
+            angle: 165
+            radius: sp.ringR
+            color: "#27CEEE"
+        }
+        OxCircleBar {
+            level: sp.levels[23]
+            angle: 172.5
+            radius: sp.ringR
+            color: "#22D3EE"
+        }
+        OxCircleBar {
+            level: sp.levels[23]
+            angle: 180
+            radius: sp.ringR
+            color: "#E040FB"
+        }
+        OxCircleBar {
+            level: sp.levels[22]
+            angle: 187.5
+            radius: sp.ringR
+            color: "#DC41FB"
+        }
+        OxCircleBar {
+            level: sp.levels[21]
+            angle: 195
+            radius: sp.ringR
+            color: "#D942FB"
+        }
+        OxCircleBar {
+            level: sp.levels[20]
+            angle: 202.5
+            radius: sp.ringR
+            color: "#D544FA"
+        }
+        OxCircleBar {
+            level: sp.levels[19]
+            angle: 210
+            radius: sp.ringR
+            color: "#D145FA"
+        }
+        OxCircleBar {
+            level: sp.levels[18]
+            angle: 217.5
+            radius: sp.ringR
+            color: "#CE46FA"
+        }
+        OxCircleBar {
+            level: sp.levels[17]
+            angle: 225
+            radius: sp.ringR
+            color: "#CA47FA"
+        }
+        OxCircleBar {
+            level: sp.levels[16]
+            angle: 232.5
+            radius: sp.ringR
+            color: "#C649F9"
+        }
+        OxCircleBar {
+            level: sp.levels[15]
+            angle: 240
+            radius: sp.ringR
+            color: "#C24AF9"
+        }
+        OxCircleBar {
+            level: sp.levels[14]
+            angle: 247.5
+            radius: sp.ringR
+            color: "#BF4BF9"
+        }
+        OxCircleBar {
+            level: sp.levels[13]
+            angle: 255
+            radius: sp.ringR
+            color: "#BB4CF9"
+        }
+        OxCircleBar {
+            level: sp.levels[12]
+            angle: 262.5
+            radius: sp.ringR
+            color: "#B74DF9"
+        }
+        OxCircleBar {
+            level: sp.levels[11]
+            angle: 270
+            radius: sp.ringR
+            color: "#B44FF8"
+        }
+        OxCircleBar {
+            level: sp.levels[10]
+            angle: 277.5
+            radius: sp.ringR
+            color: "#B050F8"
+        }
+        OxCircleBar {
+            level: sp.levels[9]
+            angle: 285
+            radius: sp.ringR
+            color: "#AC51F8"
+        }
+        OxCircleBar {
+            level: sp.levels[8]
+            angle: 292.5
+            radius: sp.ringR
+            color: "#A952F8"
+        }
+        OxCircleBar {
+            level: sp.levels[7]
+            angle: 300
+            radius: sp.ringR
+            color: "#A553F8"
+        }
+        OxCircleBar {
+            level: sp.levels[6]
+            angle: 307.5
+            radius: sp.ringR
+            color: "#A155F7"
+        }
+        OxCircleBar {
+            level: sp.levels[5]
+            angle: 315
+            radius: sp.ringR
+            color: "#9D56F7"
+        }
+        OxCircleBar {
+            level: sp.levels[4]
+            angle: 322.5
+            radius: sp.ringR
+            color: "#9A57F7"
+        }
+        OxCircleBar {
+            level: sp.levels[3]
+            angle: 330
+            radius: sp.ringR
+            color: "#9658F7"
+        }
+        OxCircleBar {
+            level: sp.levels[2]
+            angle: 337.5
+            radius: sp.ringR
+            color: "#925AF6"
+        }
+        OxCircleBar {
+            level: sp.levels[1]
+            angle: 345
+            radius: sp.ringR
+            color: "#8F5BF6"
+        }
+        OxCircleBar {
+            level: sp.levels[0]
+            angle: 352.5
+            radius: sp.ringR
+            color: "#8B5CF6"
+        }
     }
 }

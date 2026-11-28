@@ -5,7 +5,7 @@ QT += declarative gui
 
 LIBS += -lbbcascades -lbb -lbbmultimedia -lQtGui
 # BlackBerry Hub (UDS). The library is unifieddatasourcec, not uds.
-LIBS += -lunifieddatasourcec
+LIBS += -lunifieddatasourcec -lbbsystem
 INCLUDEPATH += src
 # minimp3 / dr_flac are C99
 QMAKE_CFLAGS += -Wc,-std=gnu99
@@ -38,13 +38,18 @@ OTHER_FILES += \
     assets/OxBar.qml \
     assets/OxButton.qml \
     assets/OxCard.qml \
+    assets/OxChip.qml \
+    assets/OxCircleBar.qml \
+    assets/OxEq.qml \
     assets/OxGroups.qml \
     assets/OxHeader.qml \
     assets/OxLibrary.qml \
     assets/OxListCard.qml \
+    assets/OxLyrics.qml \
     assets/OxMenu.qml \
     assets/OxMini.qml \
     assets/OxNow.qml \
+    assets/OxPlaylists.qml \
     assets/OxQueue.qml \
     assets/OxRow.qml \
     assets/OxSearch.qml \
@@ -53,6 +58,7 @@ OTHER_FILES += \
     assets/OxSpectrum.qml \
     assets/OxTile.qml \
     assets/OxTracks.qml \
-    assets/OxVisual.qml
+    assets/OxVisual.qml \
+    assets/OxVizThumb.qml
 
 TRANSLATIONS = $$quote($${TARGET}.ts)

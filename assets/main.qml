@@ -1,4 +1,5 @@
 import bb.cascades 1.3
+import bb.system 1.2
 
 // ONYX Music - navigation root + Home screen.
 NavigationPane {
@@ -25,6 +26,8 @@ NavigationPane {
         else if (name == "player") pushPage(nowDef);
         else if (name == "visual") pushPage(visualDef);
         else if (name == "settings") pushPage(settingsDef);
+        else if (name == "playlists") pushPage(playlistsDef);
+        else if (name == "eq") pushPage(eqDef);
     }
     function openNowPlaying() {
         if (!player.hasCurrent) return;
@@ -45,6 +48,33 @@ NavigationPane {
     }
     function openAlbums() {
         pushPage(albumsDef);
+    }
+    function openPlaylists() {
+        if (nav.top && nav.top.tabName == "playlists") return;
+        pushPage(playlistsDef);
+    }
+    function openPlaylist(name) {
+        var p = pushPage(tracksDef);
+        p.load(name == "" ? "favs" : "playlist", name, name == "" ? "Nhạc yêu thích" : name);
+    }
+    function openEq() {
+        if (nav.top && nav.top.tabName == "eq") return;
+        pushPage(eqDef);
+    }
+    function openLyrics() {
+        if (!player.hasCurrent) return;
+        if (nav.top && nav.top.tabName == "lyrics") return;
+        pushPage(lyricsDef);
+    }    // ---------- add a track to a playlist (long press menu, Now Playing ⋮) ----------
+    property string addPath: ""
+    function addToPlaylist(path) {
+        if (!path) return;
+        nav.addPath = path;
+        var all = playlists.all;
+        addDialog.clearList();
+        for (var i = 0; i < all.length; ++i) addDialog.appendItem(all[i].name);
+        addDialog.appendItem("+ Playlist mới…");
+        addDialog.show();
     }
     function openQueue() {
         if (nav.top && nav.top.tabName == "queue") return;
@@ -77,6 +107,46 @@ NavigationPane {
     ]
 
     attachedObjects: [
+        SystemListDialog {
+            id: addDialog
+            title: "Thêm vào playlist"
+            confirmButton.label: "Thêm"
+            cancelButton.label: "Huỷ"
+            onFinished: {
+                if (value != SystemUiResult.ConfirmButtonSelection) return;
+                var sel = addDialog.selectedIndices;
+                if (sel.length == 0) return;
+                var all = playlists.all;
+                if (sel[0] >= all.length) {
+                    newDialog.show();
+                    return;
+                }
+                var name = all[sel[0]].name;
+                addToast.body = playlists.add(name, nav.addPath) ? ("Đã thêm vào \"" + name + "\"") : ("Bài này đã có trong \"" + name + "\"");
+                addToast.show();
+            }
+        },
+        SystemPrompt {
+            id: newDialog
+            title: "Playlist mới"
+            body: "Nhập tên playlist"
+            confirmButton.label: "Tạo và thêm"
+            cancelButton.label: "Huỷ"
+            onFinished: {
+                if (value != SystemUiResult.ConfirmButtonSelection) return;
+                var n = newDialog.inputFieldTextEntry();
+                if (playlists.create(n)) {
+                    playlists.add(n, nav.addPath);
+                    addToast.body = "Đã tạo \"" + n + "\" và thêm bài hát";
+                } else {
+                    addToast.body = "Tên trống hoặc đã có playlist này";
+                }
+                addToast.show();
+            }
+        },
+        SystemToast {
+            id: addToast
+        },
         ComponentDefinition {
             id: libraryDef
             source: "OxLibrary.qml"
@@ -108,6 +178,18 @@ NavigationPane {
         ComponentDefinition {
             id: queueDef
             source: "OxQueue.qml"
+        },
+        ComponentDefinition {
+            id: playlistsDef
+            source: "OxPlaylists.qml"
+        },
+        ComponentDefinition {
+            id: eqDef
+            source: "OxEq.qml"
+        },
+        ComponentDefinition {
+            id: lyricsDef
+            source: "OxLyrics.qml"
         },
         ComponentDefinition {
             id: settingsDef
@@ -262,11 +344,11 @@ NavigationPane {
                     }
                     OxTile {
                         leftMargin: 10
-                        icon: "asset:///images/onyx/o_heart.png"
-                        text: "Yêu thích"
-                        count: home.fmt(player.favorites.length)
+                        icon: "asset:///images/onyx/o_playlist.png"
+                        text: "Playlist"
+                        count: home.fmt(playlists.count + 1)
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                        onClicked: nav.openTracks("favs", "", "")
+                        onClicked: nav.openPlaylists()
                     }
                 }
 
@@ -304,7 +386,7 @@ NavigationPane {
                     ListView {
                         id: recentList
                         horizontalAlignment: HorizontalAlignment.Fill
-                        preferredHeight: 136
+                        preferredHeight: 158
                         scrollIndicatorMode: ScrollIndicatorMode.None
                         layout: StackListLayout {
                             orientation: LayoutOrientation.LeftToRight
@@ -316,11 +398,11 @@ NavigationPane {
                             ListItemComponent {
                                 Container {
                                     id: rc
-                                    rightPadding: 12
+                                    rightPadding: 18
                                     ImageView {
                                         imageSource: ListItemData.cover ? ListItemData.cover : "asset:///images/onyx/o_nocover.png"
-                                        preferredWidth: 136
-                                        preferredHeight: 136
+                                        preferredWidth: 158
+                                        preferredHeight: 158
                                         scalingMethod: ScalingMethod.AspectFit
                                         opacity: rc.ListItem.active ? 0.6 : 1.0
                                     }
@@ -361,6 +443,8 @@ NavigationPane {
                 verticalAlignment: VerticalAlignment.Top
                 items: [
                     { "icon": "asset:///images/onyx/o_library.png", "text": "Thư viện", "key": "library" },
+                    { "icon": "asset:///images/onyx/o_playlist.png", "text": "Playlist", "key": "playlists" },
+                    { "icon": "asset:///images/onyx/o_eq.png", "text": "Equalizer", "key": "eq" },
                     { "icon": "asset:///images/onyx/o_player.png", "text": "Đang phát", "key": "player" },
                     { "icon": "asset:///images/onyx/o_visual.png", "text": "Visualize", "key": "visual" },
                     { "icon": "asset:///images/onyx/o_queue.png", "text": "Hàng đợi", "key": "queue" },
@@ -369,6 +453,8 @@ NavigationPane {
                 onPicked: {
                     home.menuOpen = false;
                     if (key == "queue") nav.openQueue();
+                    else if (key == "playlists") nav.openPlaylists();
+                    else if (key == "eq") nav.openEq();
                     else nav.goTab(key);
                 }
             }

@@ -40,6 +40,8 @@ Page {
             list = library.artistTracks(pg.arg);
             pg.cover = ar.cover ? ar.cover : "";
             pg.meta = list.length + " bài";
+        } else if (pg.mode == "playlist") {
+            list = library.tracksByPaths(playlists.paths(pg.arg));
         } else if (pg.mode == "folder") {
             list = library.folderTracks(pg.arg);
             pg.meta = list.length + " bài\n" + pg.arg;
@@ -52,6 +54,10 @@ Page {
     onCreationCompleted: {
         library.libraryChanged.connect(pg.reload);
         player.favoritesChanged.connect(pg.reloadIfFavs);
+        playlists.changed.connect(pg.reloadIfPlaylist);
+    }
+    function reloadIfPlaylist() {
+        if (pg.mode == "playlist") pg.reload();
     }
     function reloadIfFavs() {
         if (pg.mode == "favs") pg.reload();
@@ -157,7 +163,7 @@ Page {
             layout: DockLayout {}
             Label {
                 visible: pg.count == 0
-                text: pg.mode == "favs" ? "Chưa có bài yêu thích. Bấm ♡ ở màn Now Playing để thêm." : "Không có bài nào"
+                text: pg.mode == "favs" ? "Chưa có bài yêu thích. Bấm ♡ ở màn Đang phát để thêm." : (pg.mode == "playlist" ? "Playlist trống. Giữ lâu một bài hát → Thêm vào playlist." : "Không có bài nào")
                 multiline: true
                 horizontalAlignment: HorizontalAlignment.Center
                 verticalAlignment: VerticalAlignment.Center
@@ -169,6 +175,9 @@ Page {
             ListView {
                 property string currentPath: player.current.path ? player.current.path : ""
                 property bool numbered: pg.mode == "album"
+                property variant pageNav: pg.nav
+                property string pageMode: pg.mode
+                property string pageArg: pg.arg
                 horizontalAlignment: HorizontalAlignment.Fill
                 verticalAlignment: VerticalAlignment.Fill
                 dataModel: ArrayDataModel {
@@ -199,6 +208,15 @@ Page {
                                     ActionItem {
                                         title: player.isFavorite(ListItemData.path) ? "Bỏ yêu thích" : "Yêu thích"
                                         onTriggered: player.toggleFavorite(ListItemData.path)
+                                    }
+                                    ActionItem {
+                                        title: "Thêm vào playlist"
+                                        onTriggered: tr.ListItem.view.pageNav.addToPlaylist(ListItemData.path)
+                                    }
+                                    ActionItem {
+                                        title: "Xoá khỏi playlist"
+                                        enabled: tr.ListItem.view.pageMode == "playlist"
+                                        onTriggered: playlists.removeTrack(tr.ListItem.view.pageArg, ListItemData.path)
                                     }
                                 }
                             ]

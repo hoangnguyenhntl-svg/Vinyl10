@@ -49,7 +49,7 @@ Page {
                     topMargin: 8
                     icon: "asset:///images/onyx/o_visual.png"
                     text: "Hiệu ứng visualizer"
-                    subtitle: "Spectrum Bars · Mirror Bars"
+                    subtitle: "Spectrum Bars · Mirror Bars · Circle"
                     chevron: true
                     onClicked: pg.nav.goTab("visual")
                 }
@@ -57,9 +57,9 @@ Page {
                     topMargin: 8
                     icon: "asset:///images/onyx/o_eq.png"
                     text: "Equalizer"
-                    subtitle: "Sắp có"
+                    subtitle: player.eqNames[player.eqPreset]
                     chevron: true
-                    active: false
+                    onClicked: pg.nav.openEq()
                 }
                 OxListCard {
                     topMargin: 8
