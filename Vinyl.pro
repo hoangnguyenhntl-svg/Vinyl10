@@ -33,6 +33,7 @@ OTHER_FILES += \
     assets/OxAlbums.qml \
     assets/OxBar.qml \
     assets/OxButton.qml \
+    assets/OxCard.qml \
     assets/OxGroups.qml \
     assets/OxHeader.qml \
     assets/OxLibrary.qml \

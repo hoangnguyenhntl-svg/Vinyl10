@@ -25,11 +25,10 @@ Container {
     horizontalAlignment: HorizontalAlignment.Fill
     layout: DockLayout {}
 
-    ImageView {
+    OxCard {
         visible: !btn.flat && !btn.round
-        imageSource: btn.pressedNow ? "asset:///images/onyx/card_press.amd" : (btn.selected ? "asset:///images/onyx/pill_sel.amd" : "asset:///images/onyx/card.amd")
-        horizontalAlignment: HorizontalAlignment.Fill
-        verticalAlignment: VerticalAlignment.Fill
+        color: btn.pressedNow ? "#1C1633" : (btn.selected ? "#7C3AED" : "#1C1633")
+        borderColor: btn.pressedNow ? "#00DDF5" : (btn.selected ? "" : "#2E2650")
     }
     ImageView {
         visible: btn.round

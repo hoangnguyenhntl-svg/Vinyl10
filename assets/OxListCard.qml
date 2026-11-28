@@ -18,10 +18,9 @@ Container {
     preferredHeight: lc.subtitle != "" ? 82 : 70
     layout: DockLayout {}
 
-    ImageView {
-        imageSource: lc.pressedNow ? "asset:///images/onyx/card_press.amd" : (lc.selected ? "asset:///images/onyx/card_sel.amd" : "asset:///images/onyx/card.amd")
-        horizontalAlignment: HorizontalAlignment.Fill
-        verticalAlignment: VerticalAlignment.Fill
+    OxCard {
+        color: lc.pressedNow ? "#1C1633" : (lc.selected ? "#2B1F55" : "#1C1633")
+        borderColor: lc.pressedNow ? "#00DDF5" : (lc.selected ? "#A855F7" : "#2E2650")
     }
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
@@ -37,10 +36,9 @@ Container {
             minWidth: 84
             verticalAlignment: VerticalAlignment.Fill
             layout: DockLayout {}
-            ImageView {
-                imageSource: "asset:///images/onyx/card.amd"
-                horizontalAlignment: HorizontalAlignment.Fill
-                verticalAlignment: VerticalAlignment.Fill
+            OxCard {
+                color: "#2A2245"
+                borderColor: ""
             }
             ImageView {
                 imageSource: lc.icon

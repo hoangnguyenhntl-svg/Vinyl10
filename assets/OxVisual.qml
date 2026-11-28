@@ -151,10 +151,9 @@ Page {
                 preferredWidth: 124
                 preferredHeight: 124
                 layout: DockLayout {}
-                ImageView {
-                    imageSource: pg.modeIndex == 0 ? "asset:///images/onyx/card_press.amd" : "asset:///images/onyx/card.amd"
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    verticalAlignment: VerticalAlignment.Fill
+                OxCard {
+                    color: pg.modeIndex == 0 ? "#1C1633" : "#1C1633"
+                    borderColor: pg.modeIndex == 0 ? "#00DDF5" : "#2E2650"
                 }
                 ImageView {
                     imageSource: "asset:///images/onyx/viz_bars.png"
@@ -174,10 +173,9 @@ Page {
                 preferredWidth: 124
                 preferredHeight: 124
                 layout: DockLayout {}
-                ImageView {
-                    imageSource: pg.modeIndex == 1 ? "asset:///images/onyx/card_press.amd" : "asset:///images/onyx/card.amd"
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    verticalAlignment: VerticalAlignment.Fill
+                OxCard {
+                    color: pg.modeIndex == 1 ? "#1C1633" : "#1C1633"
+                    borderColor: pg.modeIndex == 1 ? "#00DDF5" : "#2E2650"
                 }
                 ImageView {
                     imageSource: "asset:///images/onyx/viz_mirror.png"

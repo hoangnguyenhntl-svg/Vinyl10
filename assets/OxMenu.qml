@@ -25,10 +25,9 @@ Container {
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
         layout: DockLayout {}
-        ImageView {
-            imageSource: "asset:///images/onyx/card_sel.amd"
-            horizontalAlignment: HorizontalAlignment.Fill
-            verticalAlignment: VerticalAlignment.Fill
+        OxCard {
+            color: "#2B1F55"
+            borderColor: "#A855F7"
         }
         ListView {
             horizontalAlignment: HorizontalAlignment.Fill

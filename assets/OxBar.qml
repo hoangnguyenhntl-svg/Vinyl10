@@ -1,53 +1,34 @@
 import bb.cascades 1.3
 
-// One spectrum column: rounded caps (white images tinted with filterColor) around a solid body.
-// Colour follows the height, violet (low) -> cyan (high), like the UI kit.
+// One spectrum column, as in the scene mockups: a thin solid bar whose colour follows its
+// position across the spectrum (magenta at the bass end -> violet -> cyan at the treble end).
 // Bottom aligned, or centred when mirrored. Invisible at level 0 but keeps its width.
 Container {
     id: ob
     property int level: 0
     property bool mirrored: false
-    property int maxLevel: 72
-    property string color: ""          // unused, kept for compatibility
-    property int h: Math.max(10, ob.mirrored ? ob.level * 2 : ob.level)
-    property string tint: ob.mix(Math.min(1.0, ob.level / Math.max(1, ob.maxLevel)))
+    property int index: 0
+    property string color: ob.mix(ob.index / 23.0)
 
     function hex2(v) {
         var s = Math.round(v).toString(16);
         return s.length < 2 ? "0" + s : s;
     }
-    // #7C3AED -> #00DDF5
+    // #E040FB (0) -> #8B5CF6 (0.5) -> #22D3EE (1)
     function mix(f) {
-        return "#" + ob.hex2(124 - 124 * f) + ob.hex2(58 + 163 * f) + ob.hex2(237 + 8 * f);
+        if (f < 0.5) {
+            var k = f * 2;
+            return "#" + ob.hex2(224 - 85 * k) + ob.hex2(64 + 28 * k) + ob.hex2(251 - 5 * k);
+        }
+        var j = (f - 0.5) * 2;
+        return "#" + ob.hex2(139 - 105 * j) + ob.hex2(92 + 119 * j) + ob.hex2(246 - 8 * j);
     }
 
     verticalAlignment: ob.mirrored ? VerticalAlignment.Center : VerticalAlignment.Bottom
-    preferredHeight: ob.h
+    preferredHeight: Math.max(4, ob.mirrored ? ob.level * 2 : ob.level)
     opacity: ob.level > 0 ? 1.0 : 0.0
+    background: Color.create(ob.color)
     layoutProperties: StackLayoutProperties {
         spaceQuota: 1
-    }
-
-    ImageView {
-        imageSource: "asset:///images/onyx/cap_top.png"
-        filterColor: Color.create(ob.tint)
-        horizontalAlignment: HorizontalAlignment.Fill
-        preferredHeight: 4
-        scalingMethod: ScalingMethod.Fill
-    }
-    Container {
-        horizontalAlignment: HorizontalAlignment.Fill
-        verticalAlignment: VerticalAlignment.Fill
-        background: Color.create(ob.tint)
-        layoutProperties: StackLayoutProperties {
-            spaceQuota: 1
-        }
-    }
-    ImageView {
-        imageSource: "asset:///images/onyx/cap_bottom.png"
-        filterColor: Color.create(ob.tint)
-        horizontalAlignment: HorizontalAlignment.Fill
-        preferredHeight: 4
-        scalingMethod: ScalingMethod.Fill
     }
 }

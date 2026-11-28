@@ -175,8 +175,9 @@ Page {
             visible: pg.menuOpen
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
-            background: Color.create("#000000")
-            opacity: 0.35
+            preferredWidth: 720
+            preferredHeight: 720
+            background: Color.create("#99000000")
             gestureHandlers: [
                 TapHandler {
                     onTapped: pg.menuOpen = false

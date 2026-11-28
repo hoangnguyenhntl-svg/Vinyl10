@@ -15,10 +15,9 @@ Container {
         horizontalAlignment: HorizontalAlignment.Fill
         preferredHeight: 76
         layout: DockLayout {}
-        ImageView {
-            imageSource: mini.pressedNow ? "asset:///images/onyx/card_press.amd" : "asset:///images/onyx/card_sel.amd"
-            horizontalAlignment: HorizontalAlignment.Fill
-            verticalAlignment: VerticalAlignment.Fill
+        OxCard {
+            color: mini.pressedNow ? "#1C1633" : "#2B1F55"
+            borderColor: mini.pressedNow ? "#00DDF5" : "#A855F7"
         }
         Container {
             horizontalAlignment: HorizontalAlignment.Fill

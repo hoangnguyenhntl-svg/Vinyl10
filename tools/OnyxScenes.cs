@@ -40,6 +40,31 @@ public static class OnyxScenes
             }
     }
 
+    // white quarter-disc corners (tinted in QML) for OxCard: rounded cards without 9-slice
+    public static void Corners(string dir)
+    {
+        int n = 32, ss = 8;
+        string[] names = { "corner_tl", "corner_tr", "corner_bl", "corner_br" };
+        for (int k = 0; k < 4; k++)
+        {
+            using (Bitmap big = new Bitmap(n * ss, n * ss, PixelFormat.Format32bppArgb))
+            {
+                using (Graphics g = Graphics.FromImage(big))
+                using (Brush w = new SolidBrush(Color.White))
+                {
+                    g.SmoothingMode = SmoothingMode.AntiAlias;
+                    g.Clear(Color.Transparent);
+                    int R = n * ss;
+                    // centre of the disc = inner corner of the tile
+                    int cx = (k == 0 || k == 2) ? R : 0;
+                    int cy = (k == 0 || k == 1) ? R : 0;
+                    g.FillEllipse(w, cx - R, cy - R, 2 * R, 2 * R);
+                }
+                using (Bitmap s = Resize(big, n, n)) s.Save(Path.Combine(dir, names[k] + ".png"), ImageFormat.Png);
+            }
+        }
+    }
+
     // palette (Giao diện) in the same rounded line style
     public static void Palette(string dir)
     {

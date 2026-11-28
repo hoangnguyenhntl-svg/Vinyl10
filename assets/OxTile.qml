@@ -13,10 +13,9 @@ Container {
     horizontalAlignment: HorizontalAlignment.Fill
     layout: DockLayout {}
 
-    ImageView {
-        imageSource: tl.pressedNow ? "asset:///images/onyx/card_press.amd" : "asset:///images/onyx/card.amd"
-        horizontalAlignment: HorizontalAlignment.Fill
-        verticalAlignment: VerticalAlignment.Fill
+    OxCard {
+        color: tl.pressedNow ? "#1C1633" : "#1C1633"
+        borderColor: tl.pressedNow ? "#00DDF5" : "#2E2650"
     }
     Container {
         horizontalAlignment: HorizontalAlignment.Center

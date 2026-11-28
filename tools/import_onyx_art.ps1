@@ -47,3 +47,4 @@ Add-Type -Path (Join-Path $PSScriptRoot 'OnyxScenes.cs') -ReferencedAssemblies S
 [OnyxScenes]::Palette($Out)
 [OnyxScenes]::VizThumbs($Out)
 [OnyxScenes]::Splash((Join-Path $art 'background.png'), $Icon, (Join-Path (Split-Path -Parent $Icon) 'splash_720.png'))
+[OnyxScenes]::Corners($Out)

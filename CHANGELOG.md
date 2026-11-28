@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.1 (untested on device)
+From the owner's photos of 1.7.0 on the Q20 (G:\Muzix app bb10\New folder):
+- Fix: rounded card backgrounds never appeared (tiles, rows, mini player, menus, thumbnails).
+  The .amd 9-slice images do not render on the device; new OxCard = solid colour body + four
+  tinted quarter-disc corner images (+ optional 2 px border).
+- Fix: the ≡ / ⋮ menus had no background and the dimming layer was invisible.
+- Spectrum like the mockups: thin solid bars with wider gaps, colour by position
+  (magenta → violet → cyan), no end caps; display curve pow(level, 1.7) for more contrast
+  between bands (still the real analysed spectrum).
+
 ## 1.7.0 – screens follow the scene mockups (untested on device)
 Reference: `G:\Muzix app bb10\Ảnh ChatGPT 22_57_4x … -1..10.png` (owner's 10 scene mockups).
 - No bottom navigation bar any more (the Q20 has a hardware Back key). Home has a ≡ menu

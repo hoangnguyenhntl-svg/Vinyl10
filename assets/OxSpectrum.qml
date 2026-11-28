@@ -11,6 +11,7 @@ Container {
     property bool saver: player.setting("saver", false) == true || player.setting("saver", false) == "true"
     property variant levels: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     property bool running: false
+    property int gap: 9
 
     horizontalAlignment: HorizontalAlignment.Fill
     preferredHeight: sp.maxH
@@ -24,7 +25,7 @@ Container {
         var any = false;
         var scale = sp.mirrored ? sp.maxH / 2 : sp.maxH;
         for (var k = 0; k < 24; ++k) {
-            var target = k < s.length ? Math.round(s[k] / 255.0 * scale) : 0;
+            var target = k < s.length ? Math.round(Math.pow(s[k] / 255.0, 1.7) * scale) : 0;
             var v = Math.max(target, prev[k] - (sp.mirrored ? 4 : 6));
             if (v < 0) v = 0;
             if (v > 0) any = true;
@@ -73,146 +74,146 @@ Container {
         }
         OxBar {
             level: sp.levels[0]
+            index: 0
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[1]
+            index: 1
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[2]
+            index: 2
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[3]
+            index: 3
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[4]
+            index: 4
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[5]
+            index: 5
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[6]
+            index: 6
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[7]
+            index: 7
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[8]
+            index: 8
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[9]
+            index: 9
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[10]
+            index: 10
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[11]
+            index: 11
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[12]
+            index: 12
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[13]
+            index: 13
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[14]
+            index: 14
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[15]
+            index: 15
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[16]
+            index: 16
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[17]
+            index: 17
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[18]
+            index: 18
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[19]
+            index: 19
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[20]
+            index: 20
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[21]
+            index: 21
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[22]
+            index: 22
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
         OxBar {
-            leftMargin: 5
+            leftMargin: sp.gap
             level: sp.levels[23]
+            index: 23
             mirrored: sp.mirrored
-            maxLevel: sp.mirrored ? sp.maxH / 2 : sp.maxH
         }
     }
 
