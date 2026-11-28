@@ -5,7 +5,24 @@ import bb.system 1.2
 NavigationPane {
     id: nav
     peekEnabled: false
-    backButtonsVisible: false
+
+    // Active Frame "Đang phát" (app switcher and, as with Weather10, the lock screen).
+    // Loaded defensively: a failure only logs, the app keeps running.
+    onCreationCompleted: {
+        var c = coverMultiDef.createObject();
+        if (c) {
+            Application.setCover(c);
+            console.log("[Cover] MultiCover set");
+        } else {
+            c = coverSingleDef.createObject();
+            if (c) {
+                Application.setCover(c);
+                console.log("[Cover] SceneCover set (MultiCover unavailable)");
+            } else {
+                console.log("[Cover] no cover could be created");
+            }
+        }
+    }    backButtonsVisible: false
 
     // ---------- navigation helpers (pages get .nav = this pane) ----------
     function pushPage(def) {
@@ -146,6 +163,14 @@ NavigationPane {
         },
         SystemToast {
             id: addToast
+        },
+        ComponentDefinition {
+            id: coverMultiDef
+            source: "OxCoverMulti.qml"
+        },
+        ComponentDefinition {
+            id: coverSingleDef
+            source: "OxCoverSingle.qml"
         },
         ComponentDefinition {
             id: libraryDef

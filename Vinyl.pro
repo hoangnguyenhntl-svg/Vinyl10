@@ -40,6 +40,9 @@ OTHER_FILES += \
     assets/OxCard.qml \
     assets/OxChip.qml \
     assets/OxCircleBar.qml \
+    assets/OxCoverContent.qml \
+    assets/OxCoverMulti.qml \
+    assets/OxCoverSingle.qml \
     assets/OxEq.qml \
     assets/OxGroups.qml \
     assets/OxHeader.qml \

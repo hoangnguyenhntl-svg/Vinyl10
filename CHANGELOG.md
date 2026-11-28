@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.0 (untested on device)
+- Active Frame 'Đang phát' (cover art, title, artist, play state, progress over the blurred
+  cover). Analysis of the owner's Weather10 BAR, which appears on the Q20 lock screen: it uses no
+  Hub / notification / NowPlaying API, only Application.setCover(MultiCover { High, Medium }).
+  ONYX had no cover at all. Loaded at runtime (MultiCover, falling back to a single SceneCover);
+  log lines '[Cover] ...'.
+
 ## 1.8.1 (untested on device)
 - Home: large mini player (140 px, 112 px cover) placed right under the recent covers.
 - Mini player: previous-track button added (prev · play/pause · next) on every screen.
