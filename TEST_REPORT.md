@@ -11,6 +11,9 @@ reports and `vinyl_log.txt` (2026-11-27). Nothing below is claimed without that 
 | Hub "Đang phát" item | 1.4.0 | PASS | owner: "hub rồi" |
 | NowPlaying volume overlay (unlocked) | 1.4.1 | PASS | owner |
 | Hub item unread=1 + post_notification (lock screen) | 1.9.1 | PASS | owner 2026-11-28: ONYX icon on the lock screen, tapping it shows the song title |
+| Lock screen icon with alerts off (notification_state false) | 1.9.3 | PASS | owner 2026-11-28: "mọi thứ hoạt động tốt" |
+| Active Frame live spectrum while minimised | 1.9.3 | PASS | owner 2026-11-28 |
+| Track change while locked (volume overlay / keys / headset) | 1.9.3 | PASS | owner 2026-11-28 |
 | Active Frame (MultiCover) on lock screen | 1.9.0 | NOT TESTED | approach copied from Weather10 which the owner sees on the lock screen |
 | NowPlaying on lock screen | 1.4.1 | FAIL → solved in 1.9.1 via Hub unread item | owner; log shows acquired + metadata + icon exists, so it is OS behaviour, cause unknown |
 | 9-slice backgrounds | ≤1.4.1 | FAIL → fixed in 1.4.2 | log: `nineslicemargins` not recognised |
