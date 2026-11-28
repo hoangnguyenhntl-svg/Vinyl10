@@ -19,6 +19,7 @@ reports and `vinyl_log.txt` (2026-11-27). Nothing below is claimed without that 
 | Scene-mockup screens, splash, no bottom nav | 1.7.0 | PARTLY | owner photos: layout OK; no card backgrounds (.amd 9-slice not rendered), menu without background, spectrum a solid wall |
 | OxCard backgrounds, new spectrum | 1.7.1 | PASS (with hairlines) | owner photos: cards and gradient spectrum visible; dark hairlines at card corners |
 | Playlists, LRC lyrics, EQ presets, Circle visualizer | 1.8.0 | NOT TESTED | CI build only |
+| App overall (large Home mini player, prev button) | 1.8.1 | PASS (owner) | owner 2026-11-28: "ứng dụng ok" — individual features not reported one by one |
 | FLAC spectrum, M4A "unavailable" state | 1.5.0 | NOT TESTED | |
 | Search accent folding, folders, queue edit | 1.5.0 | NOT TESTED | |
 | Keyboard shortcuts, trackpad | 1.5.0 | NOT TESTED | trackpad focus traversal not implemented yet |
