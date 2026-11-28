@@ -16,7 +16,9 @@ HEADERS += \
     src/Player.hpp \
     src/TagReader.hpp \
     src/Spectrum.hpp \
-    src/HubNowPlaying.hpp
+    src/HubNowPlaying.hpp \
+    src/Playlists.hpp \
+    src/Lyrics.hpp
 
 SOURCES += \
     src/main.cpp \
@@ -25,6 +27,8 @@ SOURCES += \
     src/TagReader.cpp \
     src/Spectrum.cpp \
     src/HubNowPlaying.cpp \
+    src/Playlists.cpp \
+    src/Lyrics.cpp \
     src/decoders.c
 
 OTHER_FILES += \

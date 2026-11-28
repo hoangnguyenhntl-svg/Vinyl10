@@ -12,6 +12,8 @@
 
 #include "Library.hpp"
 #include "Player.hpp"
+#include "Playlists.hpp"
+#include "Lyrics.hpp"
 
 using namespace bb::cascades;
 
@@ -46,6 +48,8 @@ Q_DECL_EXPORT int main(int argc, char **argv)
 
     Library *library = new Library(&app);
     Player *player = new Player(&app);
+    Playlists *playlists = new Playlists(&app);
+    Lyrics *lyrics = new Lyrics(&app);
 
     QmlDocument *qml = QmlDocument::create("asset:///main.qml").parent(&app);
     // Root-context properties are visible to every document, including ListItemComponents
@@ -53,6 +57,8 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     QDeclarativeContext *root = qml->defaultDeclarativeEngine()->rootContext();
     root->setContextProperty("library", library);
     root->setContextProperty("player", player);
+    root->setContextProperty("playlists", playlists);
+    root->setContextProperty("lyrics", lyrics);
 
     AbstractPane *pane = qml->createRootObject<AbstractPane>();
     app.setScene(pane);

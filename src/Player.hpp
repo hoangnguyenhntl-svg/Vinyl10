@@ -34,6 +34,10 @@ class Player : public QObject
     // true when the current format can be analysed (MP3/FLAC); otherwise the UI shows "unavailable"
     Q_PROPERTY(bool spectrumSupported READ spectrumSupported NOTIFY currentChanged)
     Q_PROPERTY(QVariantList recent READ recent NOTIFY recentChanged)
+    // Equalizer: BB10 MediaPlayer only offers system presets (no per-band gains).
+    // eqPreset = index into eqNames (0 = off)
+    Q_PROPERTY(int eqPreset READ eqPreset NOTIFY eqChanged)
+    Q_PROPERTY(QStringList eqNames READ eqNames CONSTANT)
 
 public:
     explicit Player(QObject *parent = 0);
@@ -55,6 +59,9 @@ public:
     bool spectrumReady() const { return !m_spec.isEmpty(); }
     bool spectrumSupported() const;
     QVariantList recent() const;
+    int eqPreset() const { return m_eq; }
+    QStringList eqNames() const;
+    Q_INVOKABLE void setEqPreset(int index);
 
     Q_INVOKABLE void playTracks(const QVariantList &tracks, int index);
     Q_INVOKABLE void shuffleTracks(const QVariantList &tracks);
@@ -89,6 +96,7 @@ Q_SIGNALS:
     void errorMessage(const QString &message);
     void spectrumChanged();
     void recentChanged();
+    void eqChanged();
 
 private Q_SLOTS:
     void onPosition(unsigned int pos);
@@ -129,6 +137,8 @@ private:
     QString m_specPath;
     QElapsedTimer m_posClock; // time since the last position update (for smooth interpolation)
     int m_npIconFlip;         // alternates the shared cover file name so the system reloads it
+    int m_eq;                 // index into eqNames()
+    void applyEq();
 };
 
 #endif

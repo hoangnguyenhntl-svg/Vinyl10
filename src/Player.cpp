@@ -14,6 +14,7 @@
 #include <QStringList>
 #include <QDebug>
 #include <bb/multimedia/OverlayStyle>
+#include <bb/multimedia/EqualizerPreset>
 
 using namespace bb::multimedia;
 
@@ -39,6 +40,7 @@ Player::Player(QObject *parent)
     , m_spectrum(new Spectrum(this))
     , m_hub(new HubNowPlaying(this))
     , m_npIconFlip(0)
+    , m_eq(0)
 {
     m_posClock.start();
     connect(m_spectrum, SIGNAL(analyzed(QString, QByteArray)), this, SLOT(onAnalyzed(QString, QByteArray)));
@@ -48,8 +50,11 @@ Player::Player(QObject *parent)
     m_repeat = s.value("repeat", 0).toInt();
     m_favorites = s.value("favorites").toStringList();
     m_recent = s.value("recent").toStringList();
+    m_eq = s.value("eq", 0).toInt();
+    if (m_eq < 0 || m_eq >= eqNames().size()) m_eq = 0;
 
     m_player->setStatusInterval(250);
+    applyEq();
 
     connect(m_player, SIGNAL(positionChanged(unsigned int)), this, SLOT(onPosition(unsigned int)));
     connect(m_player, SIGNAL(durationChanged(unsigned int)), this, SLOT(onDuration(unsigned int)));
@@ -417,4 +422,56 @@ void Player::setSetting(const QString &key, const QVariant &value)
 {
     QSettings s;
     s.setValue("ui/" + key, value);
+}
+// ---------------- equalizer (system presets) ----------------
+namespace {
+struct EqEntry { EqualizerPreset::Type type; const char *name; };
+const EqEntry kEq[] = {
+    { EqualizerPreset::Off, "Tắt (Flat)" },
+    { EqualizerPreset::Pop, "Pop" },
+    { EqualizerPreset::Rock, "Rock" },
+    { EqualizerPreset::Jazz, "Jazz" },
+    { EqualizerPreset::Classical, "Classical" },
+    { EqualizerPreset::Dance, "Dance" },
+    { EqualizerPreset::Electronic, "Electronic" },
+    { EqualizerPreset::HipHop, "Hip-Hop" },
+    { EqualizerPreset::RnB, "R&B" },
+    { EqualizerPreset::Acoustic, "Acoustic" },
+    { EqualizerPreset::Piano, "Piano" },
+    { EqualizerPreset::Lounge, "Lounge" },
+    { EqualizerPreset::BassBoost, "Tăng bass" },
+    { EqualizerPreset::BassLower, "Giảm bass" },
+    { EqualizerPreset::TrebleBoost, "Tăng treble" },
+    { EqualizerPreset::TrebleLower, "Giảm treble" },
+    { EqualizerPreset::VocalBoost, "Tăng giọng hát" },
+    { EqualizerPreset::SpokenWord, "Giọng nói" },
+    { EqualizerPreset::SmallSpeakers, "Loa nhỏ" },
+    { EqualizerPreset::Airplane, "Máy bay" },
+    { EqualizerPreset::Extreme, "Extreme" }
+};
+const int kEqCount = int(sizeof(kEq) / sizeof(kEq[0]));
+}
+
+QStringList Player::eqNames() const
+{
+    QStringList l;
+    for (int i = 0; i < kEqCount; ++i) l << QString::fromUtf8(kEq[i].name);
+    return l;
+}
+
+void Player::applyEq()
+{
+    if (m_eq < 0 || m_eq >= kEqCount) m_eq = 0;
+    m_player->setEqualizerPreset(kEq[m_eq].type);
+    qDebug() << "[EQ] preset" << m_eq << kEq[m_eq].name << "->" << int(m_player->equalizerPreset());
+}
+
+void Player::setEqPreset(int index)
+{
+    if (index < 0 || index >= kEqCount || index == m_eq) return;
+    m_eq = index;
+    applyEq();
+    QSettings s;
+    s.setValue("eq", m_eq);
+    emit eqChanged();
 }
