@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.3 (untested on device)
+- Active Frame shows a live real spectrum (24 bars) under the cover. Player.coverLevels is
+  refreshed every 125 ms only while the app is minimised (Application thumbnail signal) and
+  playing an analysed track; it stops in full screen. Log: '[Cover] visualizer on/off'.
+
 ## 1.9.2 (untested on device)
 - Owner request: no notification alerts at all. Hub item stays unread=1 (lock screen icon) but
   notification_state is always false (no sound / LED / banner on track change).

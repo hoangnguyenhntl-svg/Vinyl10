@@ -7,6 +7,7 @@
 #include <QByteArray>
 #include <QElapsedTimer>
 #include <QUrl>
+#include <QTimer>
 #include <bb/multimedia/MediaState>
 
 namespace bb { namespace multimedia { class MediaPlayer; class NowPlayingConnection; } }
@@ -38,6 +39,9 @@ class Player : public QObject
     // eqPreset = index into eqNames (0 = off)
     Q_PROPERTY(int eqPreset READ eqPreset NOTIFY eqChanged)
     Q_PROPERTY(QStringList eqNames READ eqNames CONSTANT)
+    // 24 live spectrum levels (0..255) refreshed by a timer ONLY while the app is minimised,
+    // for the Active Frame (cover) visualizer; empty otherwise
+    Q_PROPERTY(QVariantList coverLevels READ coverLevels NOTIFY coverLevelsChanged)
 
 public:
     explicit Player(QObject *parent = 0);
@@ -60,6 +64,7 @@ public:
     bool spectrumSupported() const;
     QVariantList recent() const;
     int eqPreset() const { return m_eq; }
+    QVariantList coverLevels() const { return m_coverLevels; }
     QStringList eqNames() const;
     Q_INVOKABLE void setEqPreset(int index);
 
@@ -97,6 +102,7 @@ Q_SIGNALS:
     void spectrumChanged();
     void recentChanged();
     void eqChanged();
+    void coverLevelsChanged();
 
 private Q_SLOTS:
     void onPosition(unsigned int pos);
@@ -110,6 +116,9 @@ private Q_SLOTS:
     void onAnalyzed(const QString &path, const QByteArray &data);
     void onNpAcquired();
     void onNpRevoked();
+    void onThumbnail();
+    void onFullscreen();
+    void onCoverTick();
 
 private:
     void load(int index, bool autoplay);
@@ -139,6 +148,10 @@ private:
     int m_npIconFlip;         // alternates the shared cover file name so the system reloads it
     int m_eq;                 // index into eqNames()
     void applyEq();
+    void updateCoverTimer();
+    QTimer *m_coverTimer;
+    bool m_minimised;
+    QVariantList m_coverLevels;
 };
 
 #endif

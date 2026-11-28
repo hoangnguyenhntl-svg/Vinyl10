@@ -15,6 +15,7 @@
 #include <QDebug>
 #include <bb/multimedia/OverlayStyle>
 #include <bb/multimedia/EqualizerPreset>
+#include <bb/cascades/Application>
 
 using namespace bb::multimedia;
 
@@ -41,6 +42,8 @@ Player::Player(QObject *parent)
     , m_hub(new HubNowPlaying(this))
     , m_npIconFlip(0)
     , m_eq(0)
+    , m_coverTimer(new QTimer(this))
+    , m_minimised(false)
 {
     m_posClock.start();
     connect(m_spectrum, SIGNAL(analyzed(QString, QByteArray)), this, SLOT(onAnalyzed(QString, QByteArray)));
@@ -55,6 +58,17 @@ Player::Player(QObject *parent)
 
     m_player->setStatusInterval(250);
     applyEq();
+
+    // Active Frame visualizer: levels are pushed only while the app is shown as a frame
+    m_coverTimer->setInterval(125);
+    connect(m_coverTimer, SIGNAL(timeout()), this, SLOT(onCoverTick()));
+    if (bb::cascades::Application::instance()) {
+        connect(bb::cascades::Application::instance(), SIGNAL(thumbnail()), this, SLOT(onThumbnail()));
+        connect(bb::cascades::Application::instance(), SIGNAL(fullscreen()), this, SLOT(onFullscreen()));
+        connect(bb::cascades::Application::instance(), SIGNAL(invisible()), this, SLOT(onFullscreen()));
+    }
+    connect(this, SIGNAL(playingChanged()), this, SLOT(onThumbnail()));
+    connect(this, SIGNAL(spectrumChanged()), this, SLOT(onThumbnail()));
 
     connect(m_player, SIGNAL(positionChanged(unsigned int)), this, SLOT(onPosition(unsigned int)));
     connect(m_player, SIGNAL(durationChanged(unsigned int)), this, SLOT(onDuration(unsigned int)));
@@ -468,4 +482,37 @@ void Player::setEqPreset(int index)
     QSettings s;
     s.setValue("eq", m_eq);
     emit eqChanged();
+}
+// ---------------- Active Frame visualizer ----------------
+void Player::onThumbnail()
+{
+    // also called on play/pause and spectrum changes: only flips to "minimised" for the real signal
+    if (sender() == bb::cascades::Application::instance()) m_minimised = true;
+    updateCoverTimer();
+}
+
+void Player::onFullscreen()
+{
+    m_minimised = false;
+    updateCoverTimer();
+}
+
+void Player::updateCoverTimer()
+{
+    const bool run = m_minimised && m_playing && !m_spec.isEmpty();
+    if (run && !m_coverTimer->isActive()) {
+        m_coverTimer->start();
+        qDebug() << "[Cover] visualizer on";
+    } else if (!run && m_coverTimer->isActive()) {
+        m_coverTimer->stop();
+        m_coverLevels.clear();
+        emit coverLevelsChanged();
+        qDebug() << "[Cover] visualizer off";
+    }
+}
+
+void Player::onCoverTick()
+{
+    m_coverLevels = spectrumNow();
+    emit coverLevelsChanged();
 }
