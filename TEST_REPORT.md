@@ -10,9 +10,9 @@ reports and `vinyl_log.txt` (2026-11-27). Nothing below is claimed without that 
 | Real spectrum MP3 | 1.4.1 | PASS (analysis) | log: `[Spectrum] ready 7216 frames` |
 | Hub "Đang phát" item | 1.4.0 | PASS | owner: "hub rồi" |
 | NowPlaying volume overlay (unlocked) | 1.4.1 | PASS | owner |
-| Hub item unread=1 + post_notification (lock screen) | 1.9.1 | NOT TESTED | copied from BBWeather analysis |
+| Hub item unread=1 + post_notification (lock screen) | 1.9.1 | PASS | owner 2026-11-28: ONYX icon on the lock screen, tapping it shows the song title |
 | Active Frame (MultiCover) on lock screen | 1.9.0 | NOT TESTED | approach copied from Weather10 which the owner sees on the lock screen |
-| NowPlaying on lock screen | 1.4.1 | FAIL | owner; log shows acquired + metadata + icon exists, so it is OS behaviour, cause unknown |
+| NowPlaying on lock screen | 1.4.1 | FAIL → solved in 1.9.1 via Hub unread item | owner; log shows acquired + metadata + icon exists, so it is OS behaviour, cause unknown |
 | 9-slice backgrounds | ≤1.4.1 | FAIL → fixed in 1.4.2 | log: `nineslicemargins` not recognised |
 | ONYX UI (1.5.0) | 1.5.0 | FAIL → fixed in 1.5.1 | log: `filterColor` needs bb.cascades 1.3 |
 | ONYX UI kit (ChatGPT art, rounded cards) | 1.6.0 | PARTLY | owner screenshots: runs; Now Playing layout and coarse spectrum not like the design |
