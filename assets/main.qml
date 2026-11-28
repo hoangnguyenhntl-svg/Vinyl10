@@ -367,12 +367,9 @@ NavigationPane {
                 Container {
                     visible: library.trackCount > 0
                     horizontalAlignment: HorizontalAlignment.Fill
-                    verticalAlignment: VerticalAlignment.Fill
+                    preferredHeight: 158
                     leftPadding: 16
                     rightPadding: 16
-                    layoutProperties: StackLayoutProperties {
-                        spaceQuota: 1
-                    }
                     layout: DockLayout {}
                     Label {
                         visible: home.recentCount == 0
@@ -417,9 +414,17 @@ NavigationPane {
                     }
                 }
 
+                // large mini player right under the recent covers
                 OxMini {
-                    bottomPadding: 10
+                    big: true
+                    topPadding: 12
                     onOpenNow: nav.openNowPlaying()
+                }
+                Container {
+                    verticalAlignment: VerticalAlignment.Fill
+                    layoutProperties: StackLayoutProperties {
+                        spaceQuota: 1
+                    }
                 }
             }
 

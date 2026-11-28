@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1 (untested on device)
+- Home: large mini player (140 px, 112 px cover) placed right under the recent covers.
+- Mini player: previous-track button added (prev · play/pause · next) on every screen.
+
 ## 1.8.0 (untested on device)
 From the owner's photos of 1.7.1 and requests:
 - Fix: small dark hairlines at card corners. OxCard now overlaps its pieces (two solid bands +
