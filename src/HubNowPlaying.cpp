@@ -148,14 +148,15 @@ void HubNowPlaying::update(const QString &title, const QString &artist, bool pla
     uds_inbox_item_data_set_unread_count(item, lock ? 1 : 0);
     uds_inbox_item_data_set_total_count(item, 1);
     uds_inbox_item_data_set_context_state(item, CONTEXT_STATE);
-    uds_inbox_item_data_set_notification_state(item, lock && newTrack);
+    // never alert (no sound / LED / banner): the unread item alone puts ONYX on the lock screen
+    uds_inbox_item_data_set_notification_state(item, false);
 
     int rc = m_hasItem ? uds_item_updated(ctx(m_handle), item) : UDS_ERROR_FAILED;
     if (rc != UDS_SUCCESS) rc = uds_item_added(ctx(m_handle), item);
     uds_inbox_item_data_destroy(item);
     m_hasItem = (rc == UDS_SUCCESS);
     if (rc != UDS_SUCCESS) qWarning() << "[Hub] item update failed rc=" << rc;
-    else qDebug() << "[Hub] item ok unread=" << (lock ? 1 : 0) << "notify=" << (lock && newTrack);
+    else qDebug() << "[Hub] item ok unread=" << (lock ? 1 : 0) << "notify=0";
 }
 
 void HubNowPlaying::clear()

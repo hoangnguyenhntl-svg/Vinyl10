@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.2 (untested on device)
+- Owner request: no notification alerts at all. Hub item stays unread=1 (lock screen icon) but
+  notification_state is always false (no sound / LED / banner on track change).
+
 ## 1.9.1 (untested on device)
 - Lock screen attempt #2, from the owner's BBWeather 1.5.0 BAR (shows on the Q20 lock screen):
   it posts a Hub item through the same UDS calls ONYX uses, plus the post_notification
