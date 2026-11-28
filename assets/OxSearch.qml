@@ -20,6 +20,7 @@ Page {
     onCreationCompleted: field.requestFocus()
 
     Container {
+        OxFocusSink {}
         background: pageBg.imagePaint
         attachedObjects: [
             ImagePaintDefinition {

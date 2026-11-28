@@ -44,6 +44,9 @@ Player::Player(QObject *parent)
     , m_eq(0)
     , m_coverTimer(new QTimer(this))
     , m_minimised(false)
+    , m_foreground(true)
+    , m_sleepTimer(new QTimer(this))
+    , m_sleepMode(0)
 {
     m_posClock.start();
     connect(m_spectrum, SIGNAL(analyzed(QString, QByteArray)), this, SLOT(onAnalyzed(QString, QByteArray)));
@@ -65,8 +68,11 @@ Player::Player(QObject *parent)
     if (bb::cascades::Application::instance()) {
         connect(bb::cascades::Application::instance(), SIGNAL(thumbnail()), this, SLOT(onThumbnail()));
         connect(bb::cascades::Application::instance(), SIGNAL(fullscreen()), this, SLOT(onFullscreen()));
-        connect(bb::cascades::Application::instance(), SIGNAL(invisible()), this, SLOT(onFullscreen()));
+        connect(bb::cascades::Application::instance(), SIGNAL(invisible()), this, SLOT(onInvisible()));
     }
+    // sleep timer: 1 s tick only while a timer is set
+    m_sleepTimer->setInterval(1000);
+    connect(m_sleepTimer, SIGNAL(timeout()), this, SLOT(onSleepTick()));
     connect(this, SIGNAL(playingChanged()), this, SLOT(onThumbnail()));
     connect(this, SIGNAL(spectrumChanged()), this, SLOT(onThumbnail()));
 
@@ -328,6 +334,14 @@ void Player::onState(MediaState::Type state)
 void Player::onCompleted()
 {
     int n = nextIndex(false);
+    if (m_sleepMode == -1) {
+        // "stop after this track": move to the next one but do not start it
+        qDebug() << "[Sleep] end of track -> stop";
+        setSleepTimer(0);
+        if (n >= 0) load(n, false);
+        else { m_player->stop(); m_position = 0; emit positionChanged(); }
+        return;
+    }
     if (n >= 0) load(n, true);
     else {
         m_player->stop();
@@ -487,14 +501,77 @@ void Player::setEqPreset(int index)
 void Player::onThumbnail()
 {
     // also called on play/pause and spectrum changes: only flips to "minimised" for the real signal
-    if (sender() == bb::cascades::Application::instance()) m_minimised = true;
+    if (sender() == bb::cascades::Application::instance()) {
+        m_minimised = true;
+        setForeground(false);
+    }
     updateCoverTimer();
 }
 
 void Player::onFullscreen()
 {
     m_minimised = false;
+    setForeground(true);
     updateCoverTimer();
+}
+
+void Player::onInvisible()
+{
+    // screen off / locked / covered: nothing on screen needs the spectrum
+    m_minimised = false;
+    setForeground(false);
+    updateCoverTimer();
+}
+
+void Player::setForeground(bool fg)
+{
+    if (m_foreground == fg) return;
+    m_foreground = fg;
+    qDebug() << "[App] foreground" << fg;
+    emit foregroundChanged();
+}
+
+// ---- sleep timer: minutes > 0 = pause after that time, -1 = stop after this track, 0 = off
+void Player::setSleepTimer(int minutes)
+{
+    if (minutes > 0) {
+        m_sleepMode = minutes;
+        m_sleepEnd = QDateTime::currentDateTime().addSecs(minutes * 60);
+        m_sleepTimer->start();
+    } else {
+        m_sleepMode = minutes < 0 ? -1 : 0;
+        m_sleepTimer->stop();
+    }
+    qDebug() << "[Sleep] set" << m_sleepMode;
+    emit sleepChanged();
+}
+
+int Player::sleepLeft() const
+{
+    if (m_sleepMode == 0) return 0;
+    if (m_sleepMode < 0) return -1;
+    int s = QDateTime::currentDateTime().secsTo(m_sleepEnd);
+    return s > 0 ? s : 1;
+}
+
+QString Player::sleepText() const
+{
+    if (m_sleepMode == 0) return QString();
+    if (m_sleepMode < 0) return QString::fromUtf8("Dừng sau bài này");
+    int s = sleepLeft();
+    return QString("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QChar('0'));
+}
+
+void Player::onSleepTick()
+{
+    if (m_sleepMode <= 0) { m_sleepTimer->stop(); return; }
+    if (QDateTime::currentDateTime() >= m_sleepEnd) {
+        qDebug() << "[Sleep] time up -> pause";
+        if (m_playing) m_player->pause();
+        setSleepTimer(0);
+        return;
+    }
+    emit sleepChanged();
 }
 
 void Player::updateCoverTimer()

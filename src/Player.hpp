@@ -8,6 +8,7 @@
 #include <QElapsedTimer>
 #include <QUrl>
 #include <QTimer>
+#include <QDateTime>
 #include <bb/multimedia/MediaState>
 
 namespace bb { namespace multimedia { class MediaPlayer; class NowPlayingConnection; } }
@@ -42,6 +43,12 @@ class Player : public QObject
     // 24 live spectrum levels (0..255) refreshed by a timer ONLY while the app is minimised,
     // for the Active Frame (cover) visualizer; empty otherwise
     Q_PROPERTY(QVariantList coverLevels READ coverLevels NOTIFY coverLevelsChanged)
+    // false while minimised, screen off or locked: in-app animations (spectrum) stop then
+    Q_PROPERTY(bool foreground READ foreground NOTIFY foregroundChanged)
+    // sleep timer: sleepMode 0 off, -1 stop after this track, >0 minutes; sleepText "12:34"
+    Q_PROPERTY(int sleepMode READ sleepMode NOTIFY sleepChanged)
+    Q_PROPERTY(int sleepLeft READ sleepLeft NOTIFY sleepChanged)
+    Q_PROPERTY(QString sleepText READ sleepText NOTIFY sleepChanged)
 
 public:
     explicit Player(QObject *parent = 0);
@@ -67,6 +74,11 @@ public:
     QVariantList coverLevels() const { return m_coverLevels; }
     QStringList eqNames() const;
     Q_INVOKABLE void setEqPreset(int index);
+    bool foreground() const { return m_foreground; }
+    int sleepMode() const { return m_sleepMode; }
+    int sleepLeft() const;
+    QString sleepText() const;
+    Q_INVOKABLE void setSleepTimer(int minutes);
 
     Q_INVOKABLE void playTracks(const QVariantList &tracks, int index);
     Q_INVOKABLE void shuffleTracks(const QVariantList &tracks);
@@ -103,6 +115,8 @@ Q_SIGNALS:
     void recentChanged();
     void eqChanged();
     void coverLevelsChanged();
+    void foregroundChanged();
+    void sleepChanged();
 
 private Q_SLOTS:
     void onPosition(unsigned int pos);
@@ -119,6 +133,8 @@ private Q_SLOTS:
     void onThumbnail();
     void onFullscreen();
     void onCoverTick();
+    void onInvisible();
+    void onSleepTick();
 
 private:
     void load(int index, bool autoplay);
@@ -152,6 +168,11 @@ private:
     QTimer *m_coverTimer;
     bool m_minimised;
     QVariantList m_coverLevels;
+    void setForeground(bool fg);
+    bool m_foreground;
+    QTimer *m_sleepTimer;
+    int m_sleepMode;
+    QDateTime m_sleepEnd;
 };
 
 #endif

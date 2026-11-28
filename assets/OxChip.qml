@@ -1,4 +1,4 @@
-import bb.cascades 1.3
+import bb.cascades 1.4
 
 // Rounded preset chip (scene 7): teal when selected.
 Container {
@@ -29,6 +29,16 @@ Container {
         if (event.isDown()) ch.pressedNow = true;
         else if (event.isUp() || event.isCancel()) ch.pressedNow = false;
     }
+    // BlackBerry Classic trackpad: can take focus (system highlight), click = tap
+    navigation.focusPolicy: NavigationFocusPolicy.Focusable
+    navigation.defaultHighlightEnabled: true
+    eventHandlers: [
+        TrackpadHandler {
+            onTrackpad: {
+                if (event.trackpadEventType == TrackpadEventType.Press) ch.clicked();
+            }
+        }
+    ]
     gestureHandlers: [
         TapHandler {
             onTapped: ch.clicked()

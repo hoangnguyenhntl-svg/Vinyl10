@@ -1,11 +1,27 @@
 # Changelog
 
-## 1.9.3 (untested on device)
+## 1.10.0 (untested on device)
+- Sleep timer: 15 / 30 / 45 / 60 / 90 min, "stop after this track", off. Home ≡ and Now Playing ⋮
+  menus, Settings card (shows the countdown), countdown under the title on Now Playing.
+  Player.setSleepTimer / sleepMode / sleepText; 1 s tick only while set. Log: '[Sleep] ...'.
+- Visualize: 4th mode "Particles" matching the existing ChatGPT thumbnail viz_t3.png: 24 rays of
+  glowing dots (new dot.png) bursting from the centre, distance = real band level, bass at the top,
+  magenta left / cyan right; the outer dot turns white on strong peaks.
+- BlackBerry Classic trackpad: OxButton, OxListCard, OxTile, OxChip, OxVizThumb, the mini player
+  and the EQ preset picker can take trackpad focus (system highlight) and a trackpad click
+  activates them; ListViews already supported it. OxFocusSink on every page keeps the first
+  highlight off the header (idea from Zalo10). These files now import bb.cascades 1.4 (OS 10.3.1+).
+- Battery: in-app spectrum animations stop while minimised, screen off or locked
+  (Player.foreground; log '[App] foreground ..'); the Visualize reflection reuses the main bars'
+  levels instead of reading the spectrum twice; the Circle and Particles layers are created only
+  when that mode is shown (ControlDelegate) instead of existing in every spectrum widget.
+
+## 1.9.3 (confirmed on device by the owner 2026-11-28)
 - Active Frame shows a live real spectrum (24 bars) under the cover. Player.coverLevels is
   refreshed every 125 ms only while the app is minimised (Application thumbnail signal) and
   playing an analysed track; it stops in full screen. Log: '[Cover] visualizer on/off'.
 
-## 1.9.2 (untested on device)
+## 1.9.2 (confirmed on device, with 1.9.3)
 - Owner request: no notification alerts at all. Hub item stays unread=1 (lock screen icon) but
   notification_state is always false (no sound / LED / banner on track change).
 

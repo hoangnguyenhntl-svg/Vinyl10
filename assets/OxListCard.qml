@@ -1,4 +1,4 @@
-import bb.cascades 1.3
+import bb.cascades 1.4
 
 // List card used by Library (scene 4) and Settings (scene 10):
 //   [icon box]  Title            count  /  [icon box] Title + subtitle   >
@@ -94,6 +94,16 @@ Container {
         if (event.isDown()) lc.pressedNow = true;
         else if (event.isUp() || event.isCancel()) lc.pressedNow = false;
     }
+    // BlackBerry Classic trackpad: can take focus (system highlight), click = tap
+    navigation.focusPolicy: NavigationFocusPolicy.Focusable
+    navigation.defaultHighlightEnabled: true
+    eventHandlers: [
+        TrackpadHandler {
+            onTrackpad: {
+                if (event.trackpadEventType == TrackpadEventType.Press && lc.active) lc.clicked();
+            }
+        }
+    ]
     gestureHandlers: [
         TapHandler {
             onTapped: if (lc.active) lc.clicked()

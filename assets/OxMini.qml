@@ -1,4 +1,4 @@
-import bb.cascades 1.3
+import bb.cascades 1.4
 
 // Mini-player card: [cover] [title / artist (tap = Now Playing)] [prev] (play) [next]
 // big: true = the large Home version (sits right under the recent covers).
@@ -70,6 +70,16 @@ Container {
                         textStyle.fontSizeValue: mini.big ? 6.4 : 5.8
                     }
                 }
+                // trackpad: focus the title area, click = open Now Playing
+                navigation.focusPolicy: NavigationFocusPolicy.Focusable
+                navigation.defaultHighlightEnabled: true
+                eventHandlers: [
+                    TrackpadHandler {
+                        onTrackpad: {
+                            if (event.trackpadEventType == TrackpadEventType.Press) mini.openNow();
+                        }
+                    }
+                ]
                 onTouch: {
                     if (event.isDown()) mini.pressedNow = true;
                     else if (event.isUp() || event.isCancel()) mini.pressedNow = false;

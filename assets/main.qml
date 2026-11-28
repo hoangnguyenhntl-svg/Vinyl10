@@ -97,6 +97,20 @@ NavigationPane {
         if (nav.top && nav.top.tabName == "queue") return;
         pushPage(queueDef);
     }
+    // ---------- sleep timer (Home ≡, Now Playing ⋮, Settings) ----------
+    property variant sleepChoices: [15, 30, 45, 60, 90, -1, 0]
+    function openSleep() {
+        sleepDialog.clearList();
+        sleepDialog.appendItem("15 phút");
+        sleepDialog.appendItem("30 phút");
+        sleepDialog.appendItem("45 phút");
+        sleepDialog.appendItem("60 phút");
+        sleepDialog.appendItem("90 phút");
+        sleepDialog.appendItem("Dừng sau bài này");
+        sleepDialog.appendItem("Tắt hẹn giờ");
+        sleepDialog.body = player.sleepMode == 0 ? "Nhạc sẽ tạm dừng sau thời gian bạn chọn" : ("Đang hẹn: " + player.sleepText);
+        sleepDialog.show();
+    }
 
     onPopTransitionEnded: page.destroy()
     onNavigateToTransitionEnded: {
@@ -124,6 +138,21 @@ NavigationPane {
     ]
 
     attachedObjects: [
+        SystemListDialog {
+            id: sleepDialog
+            title: "Hẹn giờ tắt nhạc"
+            confirmButton.label: "Chọn"
+            cancelButton.label: "Huỷ"
+            onFinished: {
+                if (value != SystemUiResult.ConfirmButtonSelection) return;
+                var sel = sleepDialog.selectedIndices;
+                if (sel.length == 0) return;
+                var m = nav.sleepChoices[sel[0]];
+                player.setSleepTimer(m);
+                addToast.body = m == 0 ? "Đã tắt hẹn giờ" : (m < 0 ? "Nhạc sẽ dừng sau bài này" : ("Nhạc sẽ dừng sau " + m + " phút"));
+                addToast.show();
+            }
+        },
         SystemListDialog {
             id: addDialog
             title: "Thêm vào playlist"
@@ -257,6 +286,7 @@ NavigationPane {
         }
 
         Container {
+            OxFocusSink {}
             background: pageBg.imagePaint
             attachedObjects: [
                 ImagePaintDefinition {
@@ -478,11 +508,13 @@ NavigationPane {
                     { "icon": "asset:///images/onyx/o_player.png", "text": "Đang phát", "key": "player" },
                     { "icon": "asset:///images/onyx/o_visual.png", "text": "Visualize", "key": "visual" },
                     { "icon": "asset:///images/onyx/o_queue.png", "text": "Hàng đợi", "key": "queue" },
+                    { "icon": "asset:///images/onyx/o_timer.png", "text": "Hẹn giờ tắt", "key": "sleep" },
                     { "icon": "asset:///images/onyx/o_settings.png", "text": "Cài đặt", "key": "settings" }
                 ]
                 onPicked: {
                     home.menuOpen = false;
                     if (key == "queue") nav.openQueue();
+                    else if (key == "sleep") nav.openSleep();
                     else if (key == "playlists") nav.openPlaylists();
                     else if (key == "eq") nav.openEq();
                     else nav.goTab(key);

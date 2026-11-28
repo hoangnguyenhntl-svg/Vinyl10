@@ -13,7 +13,7 @@ Page {
     property string tabName: "player"
     property bool menuOpen: false
     property real areaH: 300
-    property int coverSize: Math.max(140, Math.min(270, Math.round(pg.areaH - 84)))
+    property int coverSize: Math.max(140, Math.min(270, Math.round(pg.areaH - 84 - (player.sleepMode != 0 ? 34 : 0))))
     actionBarVisibility: ChromeVisibility.Hidden
 
     shortcuts: [
@@ -28,6 +28,7 @@ Page {
     ]
 
     Container {
+        OxFocusSink {}
         background: pageBg.imagePaint
         attachedObjects: [
             ImagePaintDefinition {
@@ -94,6 +95,35 @@ Page {
                     textStyle.color: Color.create("#C9C0E0")
                     textStyle.fontSize: FontSize.PointValue
                     textStyle.fontSizeValue: 6
+                }
+                // sleep timer countdown (tap = change / cancel)
+                Container {
+                    visible: player.sleepMode != 0
+                    topMargin: 4
+                    horizontalAlignment: HorizontalAlignment.Center
+                    layout: StackLayout {
+                        orientation: LayoutOrientation.LeftToRight
+                    }
+                    ImageView {
+                        imageSource: "asset:///images/onyx/o_timer.png"
+                        filterColor: Color.create("#00DDF5")
+                        preferredWidth: 28
+                        preferredHeight: 28
+                        verticalAlignment: VerticalAlignment.Center
+                    }
+                    Label {
+                        text: player.sleepText
+                        leftMargin: 8
+                        verticalAlignment: VerticalAlignment.Center
+                        textStyle.color: Color.create("#00DDF5")
+                        textStyle.fontSize: FontSize.PointValue
+                        textStyle.fontSizeValue: 5.4
+                    }
+                    gestureHandlers: [
+                        TapHandler {
+                            onTapped: pg.nav.openSleep()
+                        }
+                    ]
                 }
             }
 
@@ -193,6 +223,7 @@ Page {
                 { "icon": "asset:///images/onyx/o_plus.png", "text": "Thêm vào playlist", "key": "addpl" },
                 { "icon": "asset:///images/onyx/o_queue.png", "text": "Hàng đợi", "key": "queue" },
                 { "icon": "asset:///images/onyx/o_eq.png", "text": "Equalizer", "key": "eq" },
+                { "icon": "asset:///images/onyx/o_timer.png", "text": "Hẹn giờ tắt", "key": "sleep" },
                 { "icon": "asset:///images/onyx/o_visual.png", "text": "Visualize", "key": "visual" },
                 { "icon": "asset:///images/onyx/o_search.png", "text": "Tìm kiếm", "key": "search" }
             ]
@@ -203,6 +234,7 @@ Page {
                 else if (key == "search") pg.nav.openSearch();
                 else if (key == "lyrics") pg.nav.openLyrics();
                 else if (key == "eq") pg.nav.openEq();
+                else if (key == "sleep") pg.nav.openSleep();
                 else if (key == "addpl") pg.nav.addToPlaylist(player.current.path);
             }
         }

@@ -2,13 +2,13 @@ import bb.cascades 1.3
 
 // Visualize, as scene 8: ChatGPT neon backdrop (viz_bg, horizon at y=300), the real spectrum
 // standing on the horizon with a faint reflection, "< mode >" + dots, mode thumbnails.
-// Modes: Spectrum Bars, Mirror Bars, Circle. Tap the visual to hide the controls.
+// Modes: Spectrum Bars, Mirror Bars, Circle, Particles. Tap the visual to hide the controls.
 Page {
     id: pg
     property variant nav
     property string tabName: "visual"
     property int modeIndex: 0
-    property variant modes: ["Spectrum Bars", "Mirror Bars", "Circle"]
+    property variant modes: ["Spectrum Bars", "Mirror Bars", "Circle", "Particles"]
     property bool full: false
     actionBarVisibility: ChromeVisibility.Hidden
 
@@ -24,6 +24,7 @@ Page {
     ]
 
     Container {
+        OxFocusSink {}
         background: pageBg.imagePaint
         attachedObjects: [
             ImagePaintDefinition {
@@ -66,6 +67,7 @@ Page {
                     rightPadding: 30
                     topPadding: 40
                     OxSpectrum {
+                        id: mainBars
                         maxH: 258
                         gap: 8
                         active: pg.modeIndex == 0 && (pg.nav ? pg.nav.top == pg : true)
@@ -86,7 +88,9 @@ Page {
                         scaleY: -0.3
                         showNote: false
                         pivotY: -129
-                        active: pg.modeIndex == 0 && (pg.nav ? pg.nav.top == pg : true)
+                        // mirrors the main bars' levels instead of analysing a second time
+                        active: false
+                        levels: mainBars.levels
                     }
                 }
                 // mirrored bars centred in the upper part
@@ -102,6 +106,20 @@ Page {
                         gap: 7
                         mirrored: true
                         active: pg.modeIndex == 1 && (pg.nav ? pg.nav.top == pg : true)
+                    }
+                }
+                // particles: glowing dots rising with each band
+                Container {
+                    visible: pg.modeIndex == 3
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    verticalAlignment: VerticalAlignment.Top
+                    leftPadding: 24
+                    rightPadding: 24
+                    topPadding: 6
+                    OxSpectrum {
+                        maxH: 300
+                        particles: true
+                        active: pg.modeIndex == 3 && (pg.nav ? pg.nav.top == pg : true)
                     }
                 }
                 // circle
@@ -194,6 +212,12 @@ Page {
                     preferredHeight: 10
                     background: Color.create(pg.modeIndex == 2 ? "#FFFFFF" : "#4B4368")
                 }
+                Container {
+                    leftMargin: 12
+                    preferredWidth: 10
+                    preferredHeight: 10
+                    background: Color.create(pg.modeIndex == 3 ? "#FFFFFF" : "#4B4368")
+                }
             }
 
             // mode thumbnails (ChatGPT art)
@@ -221,6 +245,12 @@ Page {
                     image: "asset:///images/onyx/viz_t2.png"
                     selected: pg.modeIndex == 2
                     onClicked: pg.modeIndex = 2
+                }
+                OxVizThumb {
+                    leftMargin: 18
+                    image: "asset:///images/onyx/viz_t3.png"
+                    selected: pg.modeIndex == 3
+                    onClicked: pg.modeIndex = 3
                 }
             }
         }

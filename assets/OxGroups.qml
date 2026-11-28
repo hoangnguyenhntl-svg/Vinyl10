@@ -22,6 +22,7 @@ Page {
     onCreationCompleted: library.libraryChanged.connect(pg.reload)
 
     Container {
+        OxFocusSink {}
         background: pageBg.imagePaint
         attachedObjects: [
             ImagePaintDefinition {

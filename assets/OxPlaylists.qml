@@ -119,6 +119,7 @@ Page {
     ]
 
     Container {
+        OxFocusSink {}
         background: pageBg.imagePaint
         attachedObjects: [
             ImagePaintDefinition {

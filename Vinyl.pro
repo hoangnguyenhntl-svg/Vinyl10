@@ -50,7 +50,7 @@ OTHER_FILES += \
     assets/OxListCard.qml \
     assets/OxLyrics.qml \
     assets/OxMenu.qml \
-    assets/OxMini.qml \
+    assets/OxMini.qml assets/OxParticle.qml assets/OxFocusSink.qml \
     assets/OxNow.qml \
     assets/OxPlaylists.qml \
     assets/OxQueue.qml \

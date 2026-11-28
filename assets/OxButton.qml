@@ -1,4 +1,4 @@
-import bb.cascades 1.3
+import bb.cascades 1.4
 
 // ONYX rounded button: 9-slice card background, line icon (tinted) + text.
 // selected = purple pill, pressed = cyan outline, active=false = dimmed (visible disabled state).
@@ -92,6 +92,16 @@ Container {
         if (event.isDown()) btn.pressedNow = true;
         else if (event.isUp() || event.isCancel()) btn.pressedNow = false;
     }
+    // BlackBerry Classic trackpad: can take focus (system highlight), click = tap
+    navigation.focusPolicy: NavigationFocusPolicy.Focusable
+    navigation.defaultHighlightEnabled: true
+    eventHandlers: [
+        TrackpadHandler {
+            onTrackpad: {
+                if (event.trackpadEventType == TrackpadEventType.Press && btn.active) btn.clicked();
+            }
+        }
+    ]
     gestureHandlers: [
         TapHandler {
             onTapped: if (btn.active) btn.clicked()

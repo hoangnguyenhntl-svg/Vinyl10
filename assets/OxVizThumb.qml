@@ -1,4 +1,4 @@
-import bb.cascades 1.3
+import bb.cascades 1.4
 
 // Visualizer mode thumbnail (ChatGPT tile art); cyan frame when selected.
 Container {
@@ -24,6 +24,16 @@ Container {
         preferredHeight: 124
         opacity: vt.selected ? 1.0 : 0.75
     }
+    // BlackBerry Classic trackpad: can take focus (system highlight), click = tap
+    navigation.focusPolicy: NavigationFocusPolicy.Focusable
+    navigation.defaultHighlightEnabled: true
+    eventHandlers: [
+        TrackpadHandler {
+            onTrackpad: {
+                if (event.trackpadEventType == TrackpadEventType.Press) vt.clicked();
+            }
+        }
+    ]
     gestureHandlers: [
         TapHandler {
             onTapped: vt.clicked()

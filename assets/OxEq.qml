@@ -1,4 +1,4 @@
-import bb.cascades 1.3
+import bb.cascades 1.4
 import bb.system 1.2
 
 // Equalizer, as scene 7. BlackBerry 10's MediaPlayer only exposes the system EQ presets
@@ -39,6 +39,7 @@ Page {
     ]
 
     Container {
+        OxFocusSink {}
         background: pageBg.imagePaint
         attachedObjects: [
             ImagePaintDefinition {
@@ -126,6 +127,18 @@ Page {
                         preferredWidth: 34
                         preferredHeight: 34
                     }
+                    navigation.focusPolicy: NavigationFocusPolicy.Focusable
+                    navigation.defaultHighlightEnabled: true
+                    eventHandlers: [
+                        TrackpadHandler {
+                            onTrackpad: {
+                                if (event.trackpadEventType != TrackpadEventType.Press) return;
+                                picker.clearList();
+                                for (var i = 0; i < pg.names.length; ++i) picker.appendItem(pg.names[i], true, i == player.eqPreset);
+                                picker.show();
+                            }
+                        }
+                    ]
                     gestureHandlers: [
                         TapHandler {
                             onTapped: {

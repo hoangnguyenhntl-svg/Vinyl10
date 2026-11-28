@@ -1,4 +1,4 @@
-import bb.cascades 1.3
+import bb.cascades 1.4
 
 // Home shortcut tile (scene 1): rounded card, violet icon, label, count.
 Container {
@@ -50,6 +50,16 @@ Container {
         if (event.isDown()) tl.pressedNow = true;
         else if (event.isUp() || event.isCancel()) tl.pressedNow = false;
     }
+    // BlackBerry Classic trackpad: can take focus (system highlight), click = tap
+    navigation.focusPolicy: NavigationFocusPolicy.Focusable
+    navigation.defaultHighlightEnabled: true
+    eventHandlers: [
+        TrackpadHandler {
+            onTrackpad: {
+                if (event.trackpadEventType == TrackpadEventType.Press) tl.clicked();
+            }
+        }
+    ]
     gestureHandlers: [
         TapHandler {
             onTapped: tl.clicked()

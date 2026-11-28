@@ -1,7 +1,7 @@
 import bb.cascades 1.3
 
 // Settings, as scene 10: list cards with icon box, title, subtitle and chevron.
-// Equalizer and sleep timer belong to later milestones and show a disabled state.
+// Equalizer and the sleep timer open their dialogs / pages from here.
 Page {
     id: pg
     property variant nav
@@ -12,6 +12,7 @@ Page {
     actionBarVisibility: ChromeVisibility.Hidden
 
     Container {
+        OxFocusSink {}
         background: pageBg.imagePaint
         attachedObjects: [
             ImagePaintDefinition {
@@ -50,7 +51,7 @@ Page {
                     topMargin: 8
                     icon: "asset:///images/onyx/o_visual.png"
                     text: "Hiệu ứng visualizer"
-                    subtitle: "Spectrum Bars · Mirror Bars · Circle"
+                    subtitle: "Spectrum Bars · Mirror Bars · Circle · Particles"
                     chevron: true
                     onClicked: pg.nav.goTab("visual")
                 }
@@ -80,7 +81,7 @@ Page {
                     bottomPadding: 4
                     Label {
                         multiline: true
-                        text: "Space: phát / tạm dừng\nS: trộn bài\nR: lặp lại\nV: Visualize\nN / B: bài tiếp / bài trước (màn Đang phát, Visualize)\nGiữ lâu một bài: phát tiếp theo, thêm hàng đợi, yêu thích"
+                        text: "Space: phát / tạm dừng\nS: trộn bài\nR: lặp lại\nV: Visualize\nN / B: bài tiếp / bài trước (màn Đang phát, Visualize)\nGiữ lâu một bài: phát tiếp theo, thêm hàng đợi, yêu thích\nTrackpad: lướt để chọn nút, nhấn trackpad để bấm\nKhi khoá máy: bấm phím âm lượng để hiện nút ⏮ ⏯ ⏭"
                         textStyle.color: Color.create("#E6DFFF")
                         textStyle.fontSize: FontSize.PointValue
                         textStyle.fontSizeValue: 5.5
@@ -122,9 +123,10 @@ Page {
                     topMargin: 8
                     icon: "asset:///images/onyx/o_timer.png"
                     text: "Hẹn giờ tắt"
-                    subtitle: "Sắp có"
+                    subtitle: player.sleepMode == 0 ? "Tắt · chạm để hẹn giờ dừng nhạc" : ("Còn " + player.sleepText)
                     chevron: true
-                    active: false
+                    selected: player.sleepMode != 0
+                    onClicked: pg.nav.openSleep()
                 }
 
                 Label {
