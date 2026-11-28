@@ -7,6 +7,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QStringList>
+#include <QSettings>
 
 namespace {
 // Must match bar-descriptor.xml (<invoke-target id>, <mime-type>, pim: uris, res_hub asset).
@@ -139,16 +140,22 @@ void HubNowPlaying::update(const QString &title, const QString &artist, bool pla
     uds_inbox_item_data_set_mime_type(item, HUB_MIME_TYPE);
     uds_inbox_item_data_set_category_id(item, CATEGORY_ID);
     uds_inbox_item_data_set_timestamp(item, m_timestamp);
-    uds_inbox_item_data_set_unread_count(item, 0);      // never counts as a new message
+    // Lock screen: BB10 lists Hub accounts that have UNREAD items there (BBWeather, which the
+    // owner sees on the Q20 lock screen, posts its Hub item the same way and declares
+    // post_notification). Setting "lockscreen" (default on) -> unread 1; the notification flag
+    // is raised only when the track changes, so play/pause does not alert again.
+    const bool lock = QSettings().value("ui/lockscreen", true).toBool();
+    uds_inbox_item_data_set_unread_count(item, lock ? 1 : 0);
     uds_inbox_item_data_set_total_count(item, 1);
     uds_inbox_item_data_set_context_state(item, CONTEXT_STATE);
-    uds_inbox_item_data_set_notification_state(item, false);   // no banner / sound / LED
+    uds_inbox_item_data_set_notification_state(item, lock && newTrack);
 
     int rc = m_hasItem ? uds_item_updated(ctx(m_handle), item) : UDS_ERROR_FAILED;
     if (rc != UDS_SUCCESS) rc = uds_item_added(ctx(m_handle), item);
     uds_inbox_item_data_destroy(item);
     m_hasItem = (rc == UDS_SUCCESS);
     if (rc != UDS_SUCCESS) qWarning() << "[Hub] item update failed rc=" << rc;
+    else qDebug() << "[Hub] item ok unread=" << (lock ? 1 : 0) << "notify=" << (lock && newTrack);
 }
 
 void HubNowPlaying::clear()

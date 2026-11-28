@@ -10,6 +10,7 @@ reports and `vinyl_log.txt` (2026-11-27). Nothing below is claimed without that 
 | Real spectrum MP3 | 1.4.1 | PASS (analysis) | log: `[Spectrum] ready 7216 frames` |
 | Hub "Đang phát" item | 1.4.0 | PASS | owner: "hub rồi" |
 | NowPlaying volume overlay (unlocked) | 1.4.1 | PASS | owner |
+| Hub item unread=1 + post_notification (lock screen) | 1.9.1 | NOT TESTED | copied from BBWeather analysis |
 | Active Frame (MultiCover) on lock screen | 1.9.0 | NOT TESTED | approach copied from Weather10 which the owner sees on the lock screen |
 | NowPlaying on lock screen | 1.4.1 | FAIL | owner; log shows acquired + metadata + icon exists, so it is OS behaviour, cause unknown |
 | 9-slice backgrounds | ≤1.4.1 | FAIL → fixed in 1.4.2 | log: `nineslicemargins` not recognised |

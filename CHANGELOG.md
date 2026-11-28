@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.1 (untested on device)
+- Lock screen attempt #2, from the owner's BBWeather 1.5.0 BAR (shows on the Q20 lock screen):
+  it posts a Hub item through the same UDS calls ONYX uses, plus the post_notification
+  permission; ONYX deliberately posted unread=0 / notification=false. Now: post_notification
+  declared, Hub item unread=1, notification flag only when the track changes.
+  Setting 'Hiện trên màn hình khoá' (default on) restores the old quiet behaviour when off.
+  Log: '[Hub] item ok unread=.. notify=..'.
+
 ## 1.9.0 (untested on device)
 - Active Frame 'Đang phát' (cover art, title, artist, play state, progress over the blurred
   cover). Analysis of the owner's Weather10 BAR, which appears on the Q20 lock screen: it uses no

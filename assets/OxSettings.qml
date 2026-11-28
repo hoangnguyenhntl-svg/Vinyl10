@@ -8,6 +8,7 @@ Page {
     property string tabName: "settings"
     property bool saver: player.setting("saver", false) == true || player.setting("saver", false) == "true"
     property bool showKeys: false
+    property bool lockOn: !(player.setting("lockscreen", true) == false || player.setting("lockscreen", true) == "false")
     actionBarVisibility: ChromeVisibility.Hidden
 
     Container {
@@ -95,6 +96,17 @@ Page {
                     onClicked: library.rescan()
                 }
                 OxListCard {
+                    topMargin: 8
+                    icon: "asset:///images/onyx/o_player.png"
+                    text: "Hiện trên màn hình khoá"
+                    subtitle: (pg.lockOn ? "BẬT" : "TẮT") + " · mục Đang phát trong Hub (áp dụng từ bài kế tiếp)"
+                    chevron: true
+                    selected: pg.lockOn
+                    onClicked: {
+                        pg.lockOn = !pg.lockOn;
+                        player.setSetting("lockscreen", pg.lockOn);
+                    }
+                }                OxListCard {
                     topMargin: 8
                     icon: "asset:///images/onyx/o_more.png"
                     text: "Khác"

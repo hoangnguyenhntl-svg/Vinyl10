@@ -19,7 +19,7 @@
     </entryPoint>
 
     <name>ONYX Music</name>
-    <versionNumber>1.9.0</versionNumber>
+    <versionNumber>1.9.1</versionNumber>
     <buildId>1</buildId>
     <description>ONYX Music - trình phát nhạc offline pixel cho BB10</description>
     <author>VAM</author>
@@ -51,6 +51,8 @@
     <permission>run_when_backgrounded</permission>
     <!-- BlackBerry Hub "Đang phát" item (UDS) -->
     <permission system="true">_sys_access_pim_unified</permission>
+    <!-- Hub item with unread=1 so the lock screen lists ONYX (like BBWeather) -->
+    <permission>post_notification</permission>
 
     <!-- Tap on the Hub item opens Vinyl. Same setup as Zalo10: app-specific mime + pim: uris,
          OPEN and VIEW. Must match HubNowPlaying.cpp. -->
